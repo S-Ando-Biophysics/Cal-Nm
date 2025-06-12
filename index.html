@@ -98,6 +98,17 @@
             text-align: center;
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+      const isSmartphone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
+      if (isSmartphone) {
+        const meta = document.querySelector('meta[name="viewport"]');
+        meta.setAttribute(
+          'content',
+          'width=device-width, initial-scale=0.5, maximum-scale=0.5, user-scalable=no'
+        );
+      }
+    </script>
 </head>
 <body>
     <div class="container">
