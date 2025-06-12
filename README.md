@@ -20,9 +20,8 @@ V_{AU} := \frac{V}{Z} = \frac{a\ b\ c\ \sqrt{1 - \cos^2\\alpha - \cos^2\\beta - 
 $$
 
 where  
-- \(a,b,c\) are the unit-cell edges,  
-- \(\alpha,\beta,\gamma\) are the inter-axial angles, and  
-- \(Z\) is the number of asymmetric units per cell.  
+- $a$, $b$, $c$, $\alpha$, $\beta$, $\gamma$ are the lattice constants    
+- $Z$ is the number of asymmetric units. This is determined by the space group.
 
 
 ## Molecular weight of nucleic acids
