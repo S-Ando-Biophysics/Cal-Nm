@@ -4,10 +4,10 @@ This website provides a calculator of the number of nucleic acid molecules in th
 You can access this website via the following URL. https://s-ando-biophysics.github.io/Cal-Nm/
 
 ## Matthews coefficient
-Here, if $V_M$ is the Matthews coefficient, $V_{AU}$ is the volume of the asymmetric unit (Å<sup>3</sup>), $N$ is the number of molecules, and $MW$ is the molecular weight per molecule (Da), then:
+Here, if $V_M$ is the Matthews coefficient, $V_{AU}$ is the volume of the asymmetric unit (Å<sup>3</sup>), $N_m$ is the number of molecules, and $MW$ is the molecular weight per molecule (Da), then:
 
 $$
-V_M := \frac{V_{AU}}{N \times MW}
+V_M := \frac{V_{AU}}{N_m \times MW}
 $$
 
 For protein crystals, Matthews coefficient $V_M$ typically falls in the range of **1.68–3.53 Å<sup>3</sup>/Da**. The same criterion is applied to nucleic acids.
