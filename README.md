@@ -6,11 +6,9 @@ You can access this website via the following URL. https://s-ando-biophysics.git
 ## Molecular weight of nucleic acids
 Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, respectively, then:
 
-- **MW of RNA**: $\mathrm{MW}_{\mathrm{RNA}}
-  =363.22\ n_G + 347.22\ n_A + 323.20\ n_C + 324.18\ n_U - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
+- **MW of RNA**: $\MW_{RNA} =363.22\ n_G + 347.22\ n_A + 323.20\ n_C + 324.18\ n_U - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
 
-- **MW of DNA**: $\displaystyle \mathrm{MW}_{\mathrm{DNA}}
-  =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
+- **MW of DNA**: $\MW_{RNA}} =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
 
 ## Matthews coefficient
 Here, if $V_M$ is the Matthews coefficient, $V_{AU}$ is the volume of the asymmetric unit (Å³), $N$ is the number of molecules, and $MW$ is the molecular weight per molecule, then:
