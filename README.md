@@ -4,7 +4,7 @@ This website provides a calculator the number of molecules in the asymmetric uni
 You can access this website via the following URL. https://s-ando-biophysics.github.io/Cal-Nm/
 
 ## Molecular weight
-Here, $\n_G$, $\n_A$, $\n_C$, $\n_U$, $\n_T$ denote the numbers of G, A, C, U, T, respectively.
+Here, $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, respectively.
 
 - **MW of RNA**: $\displaystyle \mathrm{MW}_{\mathrm{RNA}}
   =363.22n_G + 347.22n_A + 323.20n_C + 324.18n_U
