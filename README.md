@@ -23,7 +23,6 @@ where
 - $a$, $b$, $c$, $\alpha$, $\beta$, $\gamma$ are the lattice constants    
 - $Z$ is the number of asymmetric units. This is determined by the space group.
 
-
 ## Molecular weight of nucleic acids
 Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, respectively, then:
 
@@ -31,7 +30,6 @@ Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, 
 
 - **MW of DNA**: $MW_{DNA} =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
 
-#
-
 ## Reference
-Matthews B. W. (1968). Solvent content of protein crystals. _Journal of molecular biology_, _33_(2), 491–497. https://doi.org/10.1016/0022-2836(68)90205-2
+- Matthews B. W. (1968). Solvent content of protein crystals. _Journal of molecular biology_, _33_(2), 491–497. https://doi.org/10.1016/0022-2836(68)90205-2
+- 
