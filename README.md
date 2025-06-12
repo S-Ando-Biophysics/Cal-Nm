@@ -19,8 +19,9 @@ $$
 V_{AU} := \frac{V}{Z} = \frac{a\ b\ c\ \sqrt{1 - \cos^2\\alpha - \cos^2\\beta - \cos^2\\gamma + 2 \cos\\alpha\ \cos\\beta\ \cos\\gamma}}{Z}
 $$
 
-where  
-- $a$, $b$, $c$, $\alpha$, $\beta$, $\gamma$ are the lattice constants    
+where    
+- $V$ is the volume of the crystal.
+- $a$, $b$, $c$, $\alpha$, $\beta$, $\gamma$ are the lattice constants.    
 - $Z$ is the number of asymmetric units. This is determined by the space group.
 
 ## Molecular weight of nucleic acids
