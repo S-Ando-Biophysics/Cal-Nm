@@ -1,5 +1,5 @@
 # Calculator of the Number of Molecules in the Asymmetric Unit
-This website provides a calculator the number of molecules in the asymmetric unit of the crystal based on Matthews coefficient.
+This website provides a calculator of the number of nucleic acid molecules in the asymmetric unit of the crystal based on Matthews coefficient.
 
 You can access this website via the following URL. https://s-ando-biophysics.github.io/Cal-Nm/
 
