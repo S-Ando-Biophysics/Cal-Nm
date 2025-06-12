@@ -3,7 +3,7 @@ This website provides a calculator the number of molecules in the asymmetric uni
 
 You can access this website via the following URL. https://s-ando-biophysics.github.io/Cal-Nm/
 
-## Molecular weight
+## Molecular weight of nucleic acids
 Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, respectively, then:
 
 - **MW of RNA**: $\mathrm{MW}_{\mathrm{RNA}}
@@ -13,12 +13,9 @@ Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, 
   =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
 
 ## Matthews coefficient
-Here, if \(V_M\) denotes the Matthews coefficient, \(V_{AU}\) the volume of the asymmetric unit (Å³), \(N\) the number of molecules in the asymmetric unit, and \(M\) the molecular weight per molecule (Da = g/mol), then:
+Here, if $\(V_M\)$ is Matthews coefficient, $\(V_{AU}\)$ is the volume of the asymmetric unit (Å<sup>3</sup>), $\(N\)$ is the number of molecules, and $\(MW\)$ the molecular weight per molecule, then:
 
-\[
-V_M = \frac{V_{AU}}{N\,M}
-\]
-
+$$\[V_M = \frac{V_{AU}}{N\,MW}\]$$
 
 ## Reference
 Matthews B. W. (1968). Solvent content of protein crystals. _Journal of molecular biology_, _33_(2), 491–497. https://doi.org/10.1016/0022-2836(68)90205-2
