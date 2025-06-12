@@ -5,13 +5,13 @@ You can access this website via the following URL. https://s-ando-biophysics.git
 
 ## Molecular weight
 - **MW of RNA**: $\displaystyle \mathrm{MW}_{\mathrm{RNA}}
-  =363.22\n_G + 347.22\n_A + 323.20\n_C + 324.18\n_U
-  -\bigl[18\,(N-1) + 78.97\bigr],\quad
+  =363.22n_G + 347.22n_A + 323.20n_C + 324.18n_U
+  -\bigl[18(N-1) + 78.97\bigr],\quad
   N = n_G + n_A + n_C + n_U.$
 
 - **MW of DNA**: $\displaystyle \mathrm{MW}_{\mathrm{DNA}}
-  =347.22\n_G + 331.22\n_A + 307.20\n_C + 322.21\n_T
-  -\bigl[18\,(N-1) + 78.97\bigr],\quad
+  =347.22n_G + 331.22n_A + 307.20n_C + 322.21n_T
+  -\bigl[18(N-1) + 78.97\bigr],\quad
   N = n_G + n_A + n_C + n_T.$
 
 ## Matthews coefficient
