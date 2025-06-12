@@ -14,7 +14,7 @@ Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, 
 Here, if $V_M$ is the Matthews coefficient, $V_{AU}$ is the volume of the asymmetric unit (Å³), $N$ is the number of molecules, and $MW$ is the molecular weight per molecule, then:
 
 $$
-V_M = \frac{V_{AU}}{N \times MW}
+V_M := \frac{V_{AU}}{N \times MW}
 $$
 
 
