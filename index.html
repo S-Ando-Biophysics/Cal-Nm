@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cal-Mol-No</title>
+    <style>
+        body {
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffffff;
+        }
+        .container{
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 0px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .input-group {
+            margin-bottom: 10px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            padding: 3px;
+            margin: auto;
+        }
+        th, td {
+            border: 1px solid #000000;
+            padding: 5px;
+            text-align: center;    
+            width: 50%;
+        }
+        tr.header {
+            background-color: #ffffff;
+        }
+        tr.data {
+            background-color: #ffffff;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100px;
+            text-align: center;
+            border: 1px solid #000000;
+            padding: 2px;
+        }
+        select {
+            width: 40%;
+            padding: 2px;
+            border: 1px solid #000000;
+            background-color: #ffffff;
+        }
+        textarea {
+            width: 87.5%;
+            resize: none;
+            font-family: Arial;
+            padding: 5px;
+            margin-top: 2px;
+            border: 1px solid #000000;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 0px;
+            margin-left: 15px;
+        }
+        .calculate-button {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 5px 10px;
+            font-size: 14pt;
+            border-radius: 4px;
+            margin: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        .matthews-table {
+            margin-top: 20px;
+        }
+        .matthews-table th, .matthews-table td {
+            padding: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculator of the Number of Molecules in the Asymmetric Unitt</h1>
+        <br>
+        <form name="calc_form" action="./">
+                <center>            
+                <div class="input-group">
+                <label>
+                    <input type="radio" name="nucleicAcid" value="RNA" checked> RNA
+                </label>
+                <label>
+                    <input type="radio" name="nucleicAcid" value="DNA"> DNA
+                </label>
+            </div>
+            </center>
+            <div class="input-group">
+                <label for="sequence">Sequence: </label>
+                <textarea id="sequence" rows="1"></textarea>
+            </div>
+            <center>
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="showDouble">
+                    double strand (include complementary sequence)
+                </label>
+            </div>
+            </center>
+            <br>
+            <table>
+                <tr class="header">
+                    <th>Lattice Constant</th>
+                    <th>Value</th>
+                </tr>
+                <tr class="data">
+                    <td>a</td>
+                    <td><input type="number" name="a" value="24.9" step="0.1"> Å</td>
+                </tr>
+                <tr class="data">
+                    <td>b</td>
+                    <td><input type="number" name="b" value="40.4" step="0.1"> Å</td>
+                </tr>
+                <tr class="data">
+                    <td>c</td>
+                    <td><input type="number" name="c" value="66.2" step="0.1"> Å</td>
+                </tr>
+                <tr class="data">
+                    <td>α</td>
+                    <td><input type="number" name="al" value="90.0" step="0.1"> °</td>
+                </tr>
+                <tr class="data">
+                    <td>β</td>
+                    <td><input type="number" name="be" value="90.0" step="0.1"> °</td>
+                </tr>
+                <tr class="data">
+                    <td>γ</td>
+                    <td><input type="number" name="ga" value="90.0" step="0.1"> °</td>
+                </tr>
+            </table>
+            <br>
+            <table>
+                <tr class="data">
+                    <td><b>Space Group</b></td>
+                    <td>
+                        <select name="spg" size="1" onChange="set_nsym()">
+                                        <option value="4">A 1 1 2
+                            <option value="4">A 1 2 1
+                            <option value="4">A 2
+                            <option value="8">A 2 2 2
+                            <option value="8">A 21 2 2          
+                            <option value="4">B 1 1 2      
+                            <option value="4">B 2   
+                            <option value="4">B 2 1 1
+                            <option value="8">B 2 2 2
+                            <option value="8">B 2 21 2     
+                            <option value="4">C 1 2 1      
+                            <option value="4">C 2 
+                            <option value="4">C 2 1 1         
+                            <option value="8">C 2 2 2      
+                            <option value="8">C 2 2 21     
+                            <option value="16">F 2 2 2      
+                            <option value="48">F 2 3        
+                            <option value="96">F 4 3 2      
+                            <option value="96">F 41 3 2
+                            <option value="3">H 3
+                            <option value="6">H 3 2 
+                            <option value="4">I 1 1 2    
+                            <option value="4">I 1 2 1      
+                            <option value="4">I 2
+                            <option value="4">I 2 1 1          
+                            <option value="8">I 2 2 2      
+                            <option value="24">I 2 3        
+                            <option value="8">I 21 21 21   
+                            <option value="24">I 21 3       
+                            <option value="24">I 23         
+                            <option value="8">I 4          
+                            <option value="16">I 4 2 2      
+                            <option value="48">I 4 3 2      
+                            <option value="8">I 41         
+                            <option value="16">I 41 2 2     
+                            <option value="48">I 41 3 2     
+                            <option value="1">P 1 
+                            <option value="2">P 1 1 2         
+                            <option value="2">P 1 1 21     
+                            <option value="2">P 1 2 1      
+                            <option value="2">P 1 21 1     
+                            <option value="1">P 1-         
+                            <option value="2">P 2     
+                            <option value="2">P 2 1 1   
+                            <option value="4">P 2 2 2      
+                            <option value="4">P 2 2 21     
+                            <option value="4">P 2 21 21    
+                            <option value="12">P 2 3        
+                            <option value="2">P 21   
+                            <option value="2">P 21 1 1      
+                            <option value="4">P 21 2 21    
+                            <option value="4">P 21 21 2    
+                            <option value="4" selected>P 21 21 21   
+                            <option value="12">P 21 3       
+                            <option value="3">P 3          
+                            <option value="6">P 3 1 2      
+                            <option value="6">P 3 2 1      
+                            <option value="3">P 31         
+                            <option value="6">P 31 1 2     
+                            <option value="6">P 31 2 1     
+                            <option value="3">P 32         
+                            <option value="6">P 32 1 2     
+                            <option value="6">P 32 2 1     
+                            <option value="4">P 4          
+                            <option value="8">P 4 2 2      
+                            <option value="8">P 4 21 2     
+                            <option value="24">P 4 3 2      
+                            <option value="4">P 41         
+                            <option value="8">P 41 2 2     
+                            <option value="8">P 41 21 2    
+                            <option value="24">P 41 3 2     
+                            <option value="4">P 42         
+                            <option value="8">P 42 2 2     
+                            <option value="8">P 42 21 2    
+                            <option value="24">P 42 3 2     
+                            <option value="4">P 43         
+                            <option value="8">P 43 2 2     
+                            <option value="8">P 43 21 2    
+                            <option value="24">P 43 3 2     
+                            <option value="6">P 6          
+                            <option value="12">P 6 2 2      
+                            <option value="6">P 61         
+                            <option value="12">P 61 2 2     
+                            <option value="6">P 62         
+                            <option value="12">P 62 2 2     
+                            <option value="6">P 63         
+                            <option value="12">P 63 2 2     
+                            <option value="6">P 64         
+                            <option value="12">P 64 2 2     
+                            <option value="6">P 65         
+                            <option value="12">P 65 2 2     
+                            <option value="9">R 3          
+                            <option value="18">R 3 2   
+                        </select>
+                    </td>
+                </tr>
+                <tr class="data">
+                    <td><b>Number of Asymmetric Units</b></td>
+                    <td><input type="number" name="nsym" value="4" min="1"></td>
+                </tr>
+            </table>
+            <br>
+            <button type="button" class="calculate-button" onClick="calculateAll()">Calculate</button>
+            <br>
+            <table>
+                <tr class="header">
+                    <td><b>Molecular Weight</b></td>
+                    <td class="data"><input type="text" name="MolecularWeight" readonly> g/mol</td>
+                </tr>
+                <tr class="header" id="doubleMWRow" style="display: none;">
+                    <td><b>Molecular Weight of Duplex</b></td>
+                    <td class="data"><input type="text" name="DoubleMolecularWeight" readonly> g/mol</td>
+                </tr>
+                <tr class="header">
+                    <td width="193" align="center"><b>Volume</b></td>
+                    <td class="data" width="289" align="center"><input type="text" name="Volume" readonly> Å<sup>3</sup></td>
+                </tr>
+                <tr class="header">
+                    <td><b>Volume of Asymmetric Unit</b></td>
+                    <td class="data"><input type="text" name="Z" readonly> Å<sup>3</sup></td>
+                </tr>
+            </table>
+        </form>
+        <p>
+        <div id="matthewsCoefficient"></div>
+    </div>
+
+    <script>
+        function set_nsym() {
+            var n = document.calc_form.spg.selectedIndex;
+            var nsym = parseFloat(document.calc_form.spg.options[n].value);
+            document.calc_form.nsym.value = nsym;
+        }
+
+        function calculateVolume() {
+            var a = parseFloat(document.calc_form.a.value);
+            var b = parseFloat(document.calc_form.b.value);
+            var c = parseFloat(document.calc_form.c.value);
+            var alpha = parseFloat(document.calc_form.al.value);
+            var beta = parseFloat(document.calc_form.be.value);
+            var gamma = parseFloat(document.calc_form.ga.value);
+            var nsym = parseFloat(document.calc_form.nsym.value);
+
+            var alphaRad = Math.PI * alpha / 180.0;
+            var betaRad = Math.PI * beta / 180.0;
+            var gammaRad = Math.PI * gamma / 180.0;
+
+            var volume = a * b * c * Math.sqrt(1 - Math.cos(alphaRad) * Math.cos(alphaRad)
+                - Math.cos(betaRad) * Math.cos(betaRad) - Math.cos(gammaRad) * Math.cos(gammaRad)
+                + 2 * Math.cos(alphaRad) * Math.cos(betaRad) * Math.cos(gammaRad));
+            
+            var z = volume / nsym;
+
+            document.calc_form.Volume.value = volume.toFixed(2);
+            document.calc_form.Z.value = z.toFixed(2);
+
+            return { volume, z };
+        }
+
+        function calculateMolecularWeight(sequence, isRNA) {
+            const counts = {
+                G: (sequence.match(/G/g) || []).length,
+                A: (sequence.match(/A/g) || []).length,
+                C: (sequence.match(/C/g) || []).length,
+            };
+            
+            if (isRNA) {
+                counts.U = (sequence.match(/U/g) || []).length;
+            } else {
+                counts.T = (sequence.match(/T/g) || []).length;
+            }
+
+            const totalBases = Object.values(counts).reduce((a, b) => a + b, 0);
+            let molecularWeight = 0;
+
+            if (isRNA) {
+                molecularWeight = counts.G * 363.22 + counts.A * 347.22 + counts.C * 323.20 + counts.U * 324.18;
+            } else {
+                molecularWeight = counts.G * 347.22 + counts.A * 331.22 + counts.C * 307.20 + counts.T * 322.21;
+            }
+
+            molecularWeight -= 18 * (totalBases - 1) + 78.97;
+
+            return molecularWeight;
+        }
+
+        function getComplementarySequence(sequence, isRNA) {
+            const complementMap = {
+                'A': isRNA ? 'U' : 'T',
+                'T': 'A',
+                'U': 'A',
+                'C': 'G',
+                'G': 'C'
+            };
+            return sequence.split('').map(base => complementMap[base]).join('');
+        }
+
+        function formatSequence(input) {
+            let sequence = input.replace(/[^ACGTU]/gi, '').toUpperCase();
+            return sequence.replace(/(.{3})/g, '$1 ').trim();
+        }
+
+        document.getElementById('sequence').addEventListener('input', function(e) {
+            let cursorPosition = this.selectionStart;
+            let originalLength = this.value.length;
+            this.value = formatSequence(this.value);
+            let newLength = this.value.length;
+            
+            cursorPosition += (newLength - originalLength);
+            this.setSelectionRange(cursorPosition, cursorPosition);
+        });
+
+        function calculateMatthewsCoefficient(volumeAsymmetricUnit, molecularWeight, n) {
+            return volumeAsymmetricUnit / (n * molecularWeight);
+        }
+
+        function calculateAll() {
+            const { volume, z } = calculateVolume();
+
+            const sequence = document.getElementById('sequence').value.replace(/\s/g, '').toUpperCase();
+            const isRNA = document.querySelector('input[name="nucleicAcid"]:checked').value === 'RNA';
+            const showDouble = document.getElementById('showDouble').checked;
+
+            const molecularWeight = calculateMolecularWeight(sequence, isRNA);
+            let totalMolecularWeight = molecularWeight;
+
+            if (showDouble) {
+                const complementarySequence = getComplementarySequence(sequence, isRNA);
+                const complementaryMW = calculateMolecularWeight(complementarySequence, isRNA);
+                totalMolecularWeight += complementaryMW;
+                document.calc_form.DoubleMolecularWeight.value = totalMolecularWeight.toFixed(2);
+                document.getElementById('doubleMWRow').style.display = '';
+            } else {
+                document.getElementById('doubleMWRow').style.display = 'none';
+            }
+
+            document.calc_form.MolecularWeight.value = molecularWeight.toFixed(2);
+
+            // Calculate Matthews Coefficient
+            let matthewsHtml = '';
+            const tableTitle = showDouble ? 'Number of Molecules' : 'Number of Strands';
+            matthewsHtml += `<table class="matthews-table"><tr><th>${tableTitle}</th><th>Matthews Coefficient (V<sub>M</sub>)</th><th> (1.68,3.53) </th></tr>`;
+
+            const nValues = showDouble 
+                ? [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+                : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+            nValues.forEach(n => {
+                const matthews = calculateMatthewsCoefficient(z, totalMolecularWeight, n);
+                const inRange = matthews >= 1.68 && matthews <= 3.53;
+                matthewsHtml += `<tr>
+                    <td>${n}</td>
+                    <td>${matthews.toFixed(2)}　Å<sup>3</sup>mol/g</td>
+                    <td>${inRange ? '〇' : ''}</td>
+                </tr>`;
+            });
+
+            matthewsHtml += '</table>';
+            document.getElementById('matthewsCoefficient').innerHTML = matthewsHtml;
+        }
+
+        // Calculate Matthews Coefficient initially
+        calculateAll();
+    </script>
+</body>
+</html>
