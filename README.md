@@ -3,13 +3,6 @@ This website provides a calculator of the number of nucleic acid molecules in th
 
 You can access this website via the following URL. https://s-ando-biophysics.github.io/Cal-Nm/
 
-## Molecular weight of nucleic acids
-Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, respectively, then:
-
-- **MW of RNA**: $MW_{RNA} =363.22\ n_G + 347.22\ n_A + 323.20\ n_C + 324.18\ n_U - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
-
-- **MW of DNA**: $MW_{DNA} =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
-
 ## Matthews coefficient
 Here, if $V_M$ is the Matthews coefficient, $V_{AU}$ is the volume of the asymmetric unit (Å<sup>3</sup>), $N$ is the number of molecules, and $MW$ is the molecular weight per molecule (Da), then:
 
@@ -18,6 +11,30 @@ V_M := \frac{V_{AU}}{N \times MW}
 $$
 
 For protein crystals, Matthews coefficient $V_M$ typically falls in the range of **1.68–3.53 Å<sup>3</sup>/Da**. The same criterion is applied to nucleic acids.
+
+## Volume of the asymmetric unit
+
+The volume of the asymmetric unit \(V_{AU}\) is given by:
+
+$$
+V_{AU} = \frac{a\,b\,c\,\sqrt{1 - \cos^2\!\alpha - \cos^2\!\beta - \cos^2\!\gamma 
+  + 2\cos\!\alpha\,\cos\!\beta\,\cos\!\gamma}}{Z}
+$$
+
+where  
+- \(a,b,c\) are the unit-cell edges,  
+- \(\alpha,\beta,\gamma\) are the inter-axial angles, and  
+- \(Z\) is the number of asymmetric units per cell.  
+
+
+## Molecular weight of nucleic acids
+Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, respectively, then:
+
+- **MW of RNA**: $MW_{RNA} =363.22\ n_G + 347.22\ n_A + 323.20\ n_C + 324.18\ n_U - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
+
+- **MW of DNA**: $MW_{DNA} =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
+
+#
 
 ## Reference
 Matthews B. W. (1968). Solvent content of protein crystals. _Journal of molecular biology_, _33_(2), 491–497. https://doi.org/10.1016/0022-2836(68)90205-2
