@@ -17,8 +17,7 @@ For protein crystals, Matthews coefficient $V_M$ typically falls in the range of
 The volume of the asymmetric unit \(V_{AU}\) is given by:
 
 $$
-V_{AU} = \frac{a\,b\,c\,\sqrt{1 - \cos^2\!\alpha - \cos^2\!\beta - \cos^2\!\gamma 
-  + 2\cos\!\alpha\,\cos\!\beta\,\cos\!\gamma}}{Z}
+V_{AU} = \frac{a\,b\,c\,\sqrt{1 - \cos^2\!\alpha - \cos^2\!\beta - \cos^2\!\gamma + 2\cos\!\alpha\,\cos\!\beta\,\cos\!\gamma}}{Z}
 $$
 
 where  
