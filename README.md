@@ -13,12 +13,11 @@ Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, 
 ## Matthews coefficient
 Here, if $V_M$ is the Matthews coefficient, $V_{AU}$ is the volume of the asymmetric unit (Å<sup>3</sup>), $N$ is the number of molecules, and $MW$ is the molecular weight per molecule (Da), then:
 
-$$
+**$$
 V_M := \frac{V_{AU}}{N \times MW}
-$$
+$$**
 
-For protein crystals, Matthews coefficient $V_M$ typically falls in the range of 1.68–3.53 Å<sup>3</sup>/Da.  
-The same criterion is applied to nucleic acids.
+For protein crystals, Matthews coefficient $V_M$ typically falls in the range of **1.68–3.53 Å<sup>3</sup>/Da**. The same criterion is applied to nucleic acids.
 
 ## Reference
 Matthews B. W. (1968). Solvent content of protein crystals. _Journal of molecular biology_, _33_(2), 491–497. https://doi.org/10.1016/0022-2836(68)90205-2
