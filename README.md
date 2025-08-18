@@ -10,7 +10,7 @@ $$
 V_M := \frac{V_{AU}}{N_m \times MW}
 $$
 
-For protein crystals, Matthews coefficient $V_M$ typically falls in the range of **1.68–3.53 Å<sup>3</sup>/Da**. The same criterion is usually applied to nucleic acids.
+For protein crystals, Matthews coefficient $V_M$ typically falls in the range of **1.68–3.53 Å<sup>3</sup>/Da**. The same criterion is usually applied to nucleic acid crystals.
 
 ## Volume of the asymmetric unit
 The volume of the asymmetric unit $V_{AU}$ is given by:
