@@ -1044,7 +1044,6 @@
 
             document.calc_form.MolecularWeight.value = molecularWeight.toFixed(2);
 
-            // Calculate Matthews Coefficient
             let matthewsHtml = '';
             const tableTitle = showDouble ? 'Number of Molecules' : 'Number of Strands';
             matthewsHtml += `<table class="matthews-table"><tr><th>${tableTitle}</th><th>Matthews Coefficient (V<sub>M</sub>)</th><th> (1.68,3.53) </th></tr>`;
@@ -1067,7 +1066,6 @@
             document.getElementById('matthewsCoefficient').innerHTML = matthewsHtml;
         }
 
-        // Calculate Matthews Coefficient initially
         calculateAll();
     </script>
     <script>
