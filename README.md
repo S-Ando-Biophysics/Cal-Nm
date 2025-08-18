@@ -31,6 +31,6 @@ Here, if $n_G$, $n_A$, $n_C$, $n_U$, $n_T$ denote the numbers of G, A, C, U, T, 
 
 - **MW of DNA**: $MW_{DNA} =347.22\ n_G + 331.22\ n_A + 307.20\ n_C + 322.21\ n_T - 18(N-1) - 78.97$, where $N = n_G + n_A + n_C + n_U$
 
-## Reference
+## References
 - Matthews B. W. (1968). Solvent content of protein crystals. _Journal of molecular biology_, _33_(2), 491–497. https://doi.org/10.1016/0022-2836(68)90205-2
 - International Union of Crystallography. (2016). _International tables for crystallography: Volume A: Space-group symmetry_ (2nd online ed.; ISBN 978-0-470-97423-0). https://doi.org/10.1107/97809553602060000114 
