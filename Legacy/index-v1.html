@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cal-Nm</title>
+    <style>
+        body {
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffffff;
+        }
+        .container{
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 0px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+        h2 {
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .input-group {
+            margin-bottom: 10px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            padding: 3px;
+            margin: auto;
+        }
+        th, td {
+            border: 1px solid #000000;
+            padding: 5px;
+            text-align: center;    
+            width: 50%;
+        }
+        tr.header {
+            background-color: #ffffff;
+        }
+        tr.data {
+            background-color: #ffffff;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100px;
+            text-align: center;
+            border: 1px solid #000000;
+            padding: 2px;
+        }
+        select {
+            width: 40%;
+            padding: 2px;
+            border: 1px solid #000000;
+            background-color: #ffffff;
+        }
+        textarea {
+            width: 87.5%;
+            resize: none;
+            font-family: Arial;
+            padding: 5px;
+            margin-top: 2px;
+            border: 1px solid #000000;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 0px;
+            margin-left: 15px;
+        }
+        .calculate-button {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 5px 10px;
+            font-size: 14pt;
+            border-radius: 4px;
+            margin: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        .matthews-table {
+            margin-top: 20px;
+        }
+        .matthews-table th, .matthews-table td {
+            padding: 5px;
+            text-align: center;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+      const isSmartphone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
+      if (isSmartphone) {
+        const meta = document.querySelector('meta[name="viewport"]');
+        meta.setAttribute(
+          'content',
+          'width=device-width, initial-scale=0.5, maximum-scale=0.5, user-scalable=no'
+        );
+      }
+    </script>
+    <link rel="icon" type="image/png" href="Icons/icon-120.png" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#F2F2F2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" sizes="120x120" href="Icons/icon-120.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="Icons/icon-152.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="Icons/icon-180.png" />
+</head>
+<body>
+    <div class="container">
+        <h2>Calculator of the Number of Molecules in the Asymmetric Unit</h2>
+        <br>
+        <form name="calc_form" action="./">
+                <center>            
+                <div class="input-group">
+                <label>
+                    <input type="radio" name="nucleicAcid" value="RNA" checked> RNA
+                </label>
+                <label>
+                    <input type="radio" name="nucleicAcid" value="DNA"> DNA
+                </label>
+            </div>
+            </center>
+            <div class="input-group">
+                <label for="sequence">Sequence: </label>
+                <textarea id="sequence" rows="1"></textarea>
+            </div>
+            <center>
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="showDouble">
+                    double strand (include complementary sequence)
+                </label>
+            </div>
+            </center>
+            <br>
+            <table>
+                <tr class="header">
+                    <th>Lattice Constant</th>
+                    <th>Value</th>
+                </tr>
+                <tr class="data">
+                    <td>a</td>
+                    <td><input type="number" name="a" value="24.9" step="0.1"> Å</td>
+                </tr>
+                <tr class="data">
+                    <td>b</td>
+                    <td><input type="number" name="b" value="40.4" step="0.1"> Å</td>
+                </tr>
+                <tr class="data">
+                    <td>c</td>
+                    <td><input type="number" name="c" value="66.2" step="0.1"> Å</td>
+                </tr>
+                <tr class="data">
+                    <td>α</td>
+                    <td><input type="number" name="al" value="90.0" step="0.1"> °</td>
+                </tr>
+                <tr class="data">
+                    <td>β</td>
+                    <td><input type="number" name="be" value="90.0" step="0.1"> °</td>
+                </tr>
+                <tr class="data">
+                    <td>γ</td>
+                    <td><input type="number" name="ga" value="90.0" step="0.1"> °</td>
+                </tr>
+            </table>
+            <br>
+            <table>
+                <tr class="data">
+                    <td><b>Space Group</b></td>
+                    <td>
+                        <select name="spg" size="1" onChange="set_nsym()">
+                              <option value="4">A 1 1 2</option>
+                              <option value="8">A 1 1 2/a</option>
+                              <option value="8">A 1 1 2/m</option>
+                              <option value="8">A 1 1 2/n</option>
+                              <option value="4">A 1 1 a</option>
+                              <option value="4">A 1 1 m</option>
+                              <option value="4">A 1 1 n</option>
+                              <option value="4">A 1 2 1</option>
+                              <option value="8">A 1 2/a 1</option>
+                              <option value="8">A 1 2/m 1</option>
+                              <option value="8">A 1 2/n 1</option>
+                              <option value="4">A 1 a 1</option>
+                              <option value="4">A 1 m 1</option>
+                              <option value="4">A 1 n 1</option>
+                              <option value="8">A 2 2 2</option>
+                              <option value="8">A 2 a a</option>
+                              <option value="8">A 2 m m</option>
+                              <option value="16">A 2/b 2/a 2/a</option>
+                              <option value="16">A 2/b 2/m 2/m</option>
+                              <option value="16">A 2/c 2/a 2/a</option>
+                              <option value="16">A 2/c 2/m 2/m</option>
+                              <option value="16">A 2/e 2/a 2/a</option>
+                              <option value="16">A 2/e 2/a 2/a</option>
+                              <option value="16">A 2/e 2/m 2/m</option>
+                              <option value="16">A 2/e 2/m 2/m</option>
+                              <option value="16">A 2/m 2/a 2/a</option>
+                              <option value="16">A 2/m 2/m 2/m</option>
+                              <option value="8">A 21 2 2</option>
+                              <option value="8">A 21 a m</option>
+                              <option value="8">A 21 m a</option>
+                              <option value="16">A 21/b 2/m a</option>
+                              <option value="16">A 21/c 2/a 2/m</option>
+                              <option value="16">A 21/e 2/a 2/m</option>
+                              <option value="16">A 21/e 2/m a</option>
+                              <option value="16">A 21/m 2/a 2/m</option>
+                              <option value="16">A 21/m 2/m 2/a</option>
+                              <option value="8">A b a 2</option>
+                              <option value="16">A b a a</option>
+                              <option value="8">A b m 2</option>
+                              <option value="16">A b m a</option>
+                              <option value="16">A b m m</option>
+                              <option value="8">A c 2 a</option>
+                              <option value="8">A c 2 m</option>
+                              <option value="16">A c a a</option>
+                              <option value="16">A c a m</option>
+                              <option value="16">A c m m</option>
+                              <option value="8">A e 2 a</option>
+                              <option value="8">A e 2 m</option>
+                              <option value="8">A e a 2</option>
+                              <option value="16">A e a a</option>
+                              <option value="16">A e a a</option>
+                              <option value="16">A e a m</option>
+                              <option value="8">A e m 2</option>
+                              <option value="16">A e m a</option>
+                              <option value="16">A e m m</option>
+                              <option value="16">A e m m</option>
+                              <option value="8">A m 2 a</option>
+                              <option value="8">A m 2 m</option>
+                              <option value="8">A m a 2</option>
+                              <option value="16">A m a a</option>
+                              <option value="16">A m a m</option>
+                              <option value="8">A m m 2</option>
+                              <option value="16">A m m a</option>
+                              <option value="16">A m m m</option>
+                              <option value="4">B 1 1 2</option>
+                              <option value="8">B 1 1 2/b</option>
+                              <option value="8">B 1 1 2/m</option>
+                              <option value="8">B 1 1 2/n</option>
+                              <option value="4">B 1 1 b</option>
+                              <option value="4">B 1 1 m</option>
+                              <option value="4">B 1 1 n</option>
+                              <option value="4">B 2</option>
+                              <option value="4">B 2 1 1</option>
+                              <option value="8">B 2 2 2</option>
+                              <option value="8">B 2 21 2</option>
+                              <option value="8">B 2 c b</option>
+                              <option value="8">B 2 c m</option>
+                              <option value="8">B 2 e b</option>
+                              <option value="8">B 2 e m</option>
+                              <option value="8">B 2 m b</option>
+                              <option value="8">B 2 m m</option>
+                              <option value="8">B 2/b</option>
+                              <option value="8">B 2/b 1 1</option>
+                              <option value="16">B 2/b 2/a 2/b</option>
+                              <option value="16">B 2/b 2/c 2/b</option>
+                              <option value="16">B 2/b 2/e 2/b</option>
+                              <option value="16">B 2/b 2/e 2/b</option>
+                              <option value="16">B 2/b 2/m 2/b</option>
+                              <option value="16">B 2/b 21/c 2/m</option>
+                              <option value="16">B 2/b 21/e 2/m</option>
+                              <option value="16">B 2/b 21/m 2/m</option>
+                              <option value="8">B 2/m</option>
+                              <option value="8">B 2/m 1 1</option>
+                              <option value="16">B 2/m 2/a 2/m</option>
+                              <option value="16">B 2/m 2/c 2/m</option>
+                              <option value="16">B 2/m 2/e 2/m</option>
+                              <option value="16">B 2/m 2/e 2/m</option>
+                              <option value="16">B 2/m 2/m 2/m</option>
+                              <option value="16">B 2/m 21/a 2/b</option>
+                              <option value="16">B 2/m 21/e 2/b</option>
+                              <option value="16">B 2/m 21/m 2/b</option>
+                              <option value="8">B 2/n 1 1</option>
+                              <option value="4">B b</option>
+                              <option value="4">B b 1 1</option>
+                              <option value="8">B b 2 b</option>
+                              <option value="8">B b 21 m</option>
+                              <option value="8">B b a 2</option>
+                              <option value="16">B b a b</option>
+                              <option value="16">B b c b</option>
+                              <option value="16">B b c m</option>
+                              <option value="8">B b e 2</option>
+                              <option value="16">B b e b</option>
+                              <option value="16">B b e b</option>
+                              <option value="16">B b e m</option>
+                              <option value="8">B b m 2</option>
+                              <option value="16">B b m b</option>
+                              <option value="16">B b m m</option>
+                              <option value="4">B m</option>
+                              <option value="4">B m 1 1</option>
+                              <option value="8">B m 2 m</option>
+                              <option value="8">B m 21 b</option>
+                              <option value="8">B m a 2</option>
+                              <option value="16">B m a b</option>
+                              <option value="16">B m a m</option>
+                              <option value="16">B m c m</option>
+                              <option value="8">B m e 2</option>
+                              <option value="16">B m e b</option>
+                              <option value="16">B m e m</option>
+                              <option value="16">B m e m</option>
+                              <option value="8">B m m 2</option>
+                              <option value="16">B m m b</option>
+                              <option value="16">B m m m</option>
+                              <option value="4">B n 1 1</option>
+                              <option value="4">C 1 2 1</option>
+                              <option value="8">C 1 2/c 1</option>
+                              <option value="8">C 1 2/m 1</option>
+                              <option value="8">C 1 2/n 1</option>
+                              <option value="4">C 1 c 1</option>
+                              <option value="4">C 1 m 1</option>
+                              <option value="4">C 1 n 1</option>
+                              <option value="4">C 2</option>
+                              <option value="4">C 2 1 1</option>
+                              <option value="8">C 2 2 2</option>
+                              <option value="8">C 2 2 21</option>
+                              <option value="8">C 2 c b</option>
+                              <option value="8">C 2 c e</option>
+                              <option value="8">C 2 c m</option>
+                              <option value="8">C 2 m b</option>
+                              <option value="8">C 2 m e</option>
+                              <option value="8">C 2 m m</option>
+                              <option value="8">C 2/c</option>
+                              <option value="8">C 2/c 1 1</option>
+                              <option value="16">C 2/c 2/c 2/a</option>
+                              <option value="16">C 2/c 2/c 2/b</option>
+                              <option value="16">C 2/c 2/c 2/e</option>
+                              <option value="16">C 2/c 2/c 2/e</option>
+                              <option value="16">C 2/c 2/c 2/m</option>
+                              <option value="16">C 2/c 2/m 21/b</option>
+                              <option value="16">C 2/c 2/m 21/e</option>
+                              <option value="16">C 2/c 2/m 21/m</option>
+                              <option value="8">C 2/m</option>
+                              <option value="8">C 2/m 1 1</option>
+                              <option value="16">C 2/m 2/c 21/a</option>
+                              <option value="16">C 2/m 2/c 21/e</option>
+                              <option value="16">C 2/m 2/c 21/m</option>
+                              <option value="16">C 2/m 2/m 2/a</option>
+                              <option value="16">C 2/m 2/m 2/b</option>
+                              <option value="16">C 2/m 2/m 2/e</option>
+                              <option value="16">C 2/m 2/m 2/e</option>
+                              <option value="16">C 2/m 2/m 2/m</option>
+                              <option value="8">C 2/n 1 1</option>
+                              <option value="4">C c</option>
+                              <option value="4">C c 1 1</option>
+                              <option value="8">C c 2 a</option>
+                              <option value="8">C c 2 e</option>
+                              <option value="8">C c 2 m</option>
+                              <option value="8">C c c 2</option>
+                              <option value="16">C c c a</option>
+                              <option value="16">C c c b</option>
+                              <option value="16">C c c e</option>
+                              <option value="16">C c c e</option>
+                              <option value="16">C c c m</option>
+                              <option value="8">C c m 21</option>
+                              <option value="16">C c m b</option>
+                              <option value="16">C c m e</option>
+                              <option value="16">C c m m</option>
+                              <option value="4">C m</option>
+                              <option value="4">C m 1 1</option>
+                              <option value="8">C m 2 a</option>
+                              <option value="8">C m 2 e</option>
+                              <option value="8">C m 2 m</option>
+                              <option value="8">C m c 21</option>
+                              <option value="16">C m c a</option>
+                              <option value="16">C m c e</option>
+                              <option value="16">C m c m</option>
+                              <option value="8">C m m 2</option>
+                              <option value="16">C m m a</option>
+                              <option value="16">C m m b</option>
+                              <option value="16">C m m e</option>
+                              <option value="16">C m m e</option>
+                              <option value="16">C m m m</option>
+                              <option value="4">C n 1 1</option>
+                              <option value="16">F 2 2 2</option>
+                              <option value="48">F 2 3</option>
+                              <option value="16">F 2 d d</option>
+                              <option value="16">F 2 m m</option>
+                              <option value="32">F 2/d 2/d 2/d</option>
+                              <option value="96">F 2/d -3</option>
+                              <option value="32">F 2/m 2/m 2/m</option>
+                              <option value="96">F 2/m -3</option>
+                              <option value="96">F 4 3 2</option>
+                              <option value="96">F -4 3 c</option>
+                              <option value="96">F -4 3 m</option>
+                              <option value="192">F 4/m -3 2/c</option>
+                              <option value="192">F 4/m -3 2/m</option>
+                              <option value="96">F 41 3 2</option>
+                              <option value="192">F 41/d -3 2/c</option>
+                              <option value="192">F 41/d -3 2/m</option>
+                              <option value="16">F d 2 d</option>
+                              <option value="96">F d -3</option>
+                              <option value="192">F d -3 c</option>
+                              <option value="192">F d -3 m</option>
+                              <option value="16">F d d 2</option>
+                              <option value="32">F d d d</option>
+                              <option value="16">F m 2 m</option>
+                              <option value="96">F m -3</option>
+                              <option value="192">F m -3 c</option>
+                              <option value="192">F m -3 m</option>
+                              <option value="16">F m m 2</option>
+                              <option value="32">F m m m</option>
+                              <option value="18">H -3</option>
+                              <option value="9">H 3</option>
+                              <option value="18">H 3 2</option>
+                              <option value="4">I 1 1 2</option>
+                              <option value="8">I 1 1 2/a</option>
+                              <option value="8">I 1 1 2/b</option>
+                              <option value="8">I 1 1 2/m</option>
+                              <option value="4">I 1 1 a</option>
+                              <option value="4">I 1 1 b</option>
+                              <option value="4">I 1 1 m</option>
+                              <option value="4">I 1 2 1</option>
+                              <option value="8">I 1 2/a 1</option>
+                              <option value="8">I 1 2/c 1</option>
+                              <option value="8">I 1 2/m 1</option>
+                              <option value="4">I 1 a 1</option>
+                              <option value="4">I 1 c 1</option>
+                              <option value="4">I 1 m 1</option>
+                              <option value="4">I 2 1 1</option>
+                              <option value="8">I 2 2 2</option>
+                              <option value="24">I 2 3</option>
+                              <option value="8">I 2 c b</option>
+                              <option value="8">I 2 c m</option>
+                              <option value="8">I 2 m b</option>
+                              <option value="8">I 2 m m</option>
+                              <option value="8">I 2/b 1 1</option>
+                              <option value="16">I 2/b 2/a 2/m</option>
+                              <option value="16">I 2/b 2/c 2/a</option>
+                              <option value="16">I 2/b 2/m 2/m</option>
+                              <option value="8">I 2/c 1 1</option>
+                              <option value="16">I 2/c 2/a 2/b</option>
+                              <option value="16">I 2/c 2/m 2/a</option>
+                              <option value="16">I 2/c 2/m 2/m</option>
+                              <option value="8">I 2/m 1 1</option>
+                              <option value="16">I 2/m 2/a 2/m</option>
+                              <option value="16">I 2/m 2/c 2/b</option>
+                              <option value="16">I 2/m 2/c 2/m</option>
+                              <option value="16">I 2/m 2/m 2/a</option>
+                              <option value="16">I 2/m 2/m 2/b</option>
+                              <option value="16">I 2/m 2/m 2/m</option>
+                              <option value="48">I 2/m -3</option>
+                              <option value="8">I 21 21 21</option>
+                              <option value="24">I 21 3</option>
+                              <option value="48">I 21/a -3</option>
+                              <option value="8">I 4</option>
+                              <option value="8">I -4</option>
+                              <option value="16">I 4 2 2</option>
+                              <option value="16">I -4 2 d</option>
+                              <option value="16">I -4 2 m</option>
+                              <option value="48">I 4 3 2</option>
+                              <option value="48">I -4 3 d</option>
+                              <option value="48">I -4 3 m</option>
+                              <option value="16">I -4 c 2</option>
+                              <option value="16">I 4 c m</option>
+                              <option value="16">I -4 m 2</option>
+                              <option value="16">I 4 m m</option>
+                              <option value="16">I 4/m</option>
+                              <option value="32">I 4/m 2/c 2/m</option>
+                              <option value="32">I 4/m 2/m 2/m</option>
+                              <option value="96">I 4/m -3 2/m</option>
+                              <option value="32">I 4/m c m</option>
+                              <option value="32">I 4/m m m</option>
+                              <option value="8">I 41</option>
+                              <option value="16">I 41 2 2</option>
+                              <option value="48">I 41 3 2</option>
+                              <option value="16">I 41 c d</option>
+                              <option value="16">I 41 m d</option>
+                              <option value="16">I 41/a</option>
+                              <option value="32">I 41/a 2/c 2/d</option>
+                              <option value="32">I 41/a 2/m 2/d</option>
+                              <option value="96">I 41/a -3 2/d</option>
+                              <option value="32">I 41/a c d</option>
+                              <option value="32">I 41/a m d</option>
+                              <option value="48">I a -3</option>
+                              <option value="96">I a -3 d</option>
+                              <option value="4">I b 1 1</option>
+                              <option value="8">I b a 2</option>
+                              <option value="16">I b a m</option>
+                              <option value="16">I b c a</option>
+                              <option value="8">I b m 2</option>
+                              <option value="16">I b m m</option>
+                              <option value="4">I c 1 1</option>
+                              <option value="8">I c 2 a</option>
+                              <option value="8">I c 2 m</option>
+                              <option value="16">I c a b</option>
+                              <option value="16">I c m a</option>
+                              <option value="16">I c m m</option>
+                              <option value="4">I m 1 1</option>
+                              <option value="8">I m 2 a</option>
+                              <option value="8">I m 2 m</option>
+                              <option value="48">I m -3</option>
+                              <option value="96">I m -3 m</option>
+                              <option value="8">I m a 2</option>
+                              <option value="16">I m a m</option>
+                              <option value="16">I m c b</option>
+                              <option value="16">I m c m</option>
+                              <option value="8">I m m 2</option>
+                              <option value="16">I m m a</option>
+                              <option value="16">I m m b</option>
+                              <option value="16">I m m m</option>
+                              <option value="1">P 1</option>
+                              <option value="2">P -1</option>
+                              <option value="2">P 1 1 2</option>
+                              <option value="4">P 1 1 2/a</option>
+                              <option value="4">P 1 1 2/b</option>
+                              <option value="4">P 1 1 2/m</option>
+                              <option value="4">P 1 1 2/n</option>
+                              <option value="2">P 1 1 21</option>
+                              <option value="4">P 1 1 21/a</option>
+                              <option value="4">P 1 1 21/b</option>
+                              <option value="4">P 1 1 21/m</option>
+                              <option value="4">P 1 1 21/n</option>
+                              <option value="2">P 1 1 a</option>
+                              <option value="2">P 1 1 b</option>
+                              <option value="2">P 1 1 m</option>
+                              <option value="2">P 1 1 n</option>
+                              <option value="2">P 1 2 1</option>
+                              <option value="4">P 1 2/a 1</option>
+                              <option value="4">P 1 2/c 1</option>
+                              <option value="4">P 1 2/m 1</option>
+                              <option value="4">P 1 2/n 1</option>
+                              <option value="2">P 1 21 1</option>
+                              <option value="4">P 1 21/a 1</option>
+                              <option value="4">P 1 21/c 1</option>
+                              <option value="4">P 1 21/m 1</option>
+                              <option value="4">P 1 21/n 1</option>
+                              <option value="2">P 1 a 1</option>
+                              <option value="2">P 1 c 1</option>
+                              <option value="2">P 1 m 1</option>
+                              <option value="2">P 1 n 1</option>
+                              <option value="2">P 2</option>
+                              <option value="2">P 2 1 1</option>
+                              <option value="4">P 2 2 2</option>
+                              <option value="4">P 2 2 21</option>
+                              <option value="4">P 2 21 2</option>
+                              <option value="4">P 2 21 21</option>
+                              <option value="12">P 2 3</option>
+                              <option value="4">P 2 a a</option>
+                              <option value="4">P 2 a n</option>
+                              <option value="4">P 2 c b</option>
+                              <option value="4">P 2 c m</option>
+                              <option value="4">P 2 m b</option>
+                              <option value="4">P 2 m m</option>
+                              <option value="4">P 2 n a</option>
+                              <option value="4">P 2 n n</option>
+                              <option value="4">P 2/b</option>
+                              <option value="4">P 2/b 1 1</option>
+                              <option value="8">P 2/b 2/a 2/n</option>
+                              <option value="8">P 2/b 2/c 21/b</option>
+                              <option value="8">P 2/b 2/m 2/b</option>
+                              <option value="8">P 2/b 2/n 21/n</option>
+                              <option value="8">P 2/b 21/a 2/a</option>
+                              <option value="8">P 2/b 21/c 21/m</option>
+                              <option value="8">P 2/b 21/m 2/m</option>
+                              <option value="8">P 2/b 21/n 21/a</option>
+                              <option value="4">P 2/c</option>
+                              <option value="4">P 2/c 1 1</option>
+                              <option value="8">P 2/c 2/a 21/a</option>
+                              <option value="8">P 2/c 2/c 2/m</option>
+                              <option value="8">P 2/c 2/m 21/m</option>
+                              <option value="8">P 2/c 2/n 2/a</option>
+                              <option value="8">P 2/c 21/a 21/n</option>
+                              <option value="8">P 2/c 21/c 2/b</option>
+                              <option value="8">P 2/c 21/m 21/b</option>
+                              <option value="8">P 2/c 21/n 2/n</option>
+                              <option value="4">P 2/m</option>
+                              <option value="4">P 2/m 1 1</option>
+                              <option value="8">P 2/m 2/a 2/a</option>
+                              <option value="8">P 2/m 2/c 21/m</option>
+                              <option value="8">P 2/m 2/m 2/m</option>
+                              <option value="8">P 2/m 2/n 21/a</option>
+                              <option value="8">P 2/m 21/a 2/n</option>
+                              <option value="8">P 2/m 21/c 21/b</option>
+                              <option value="8">P 2/m 21/m 2/b</option>
+                              <option value="8">P 2/m 21/n 21/n</option>
+                              <option value="24">P 2/m -3</option>
+                              <option value="4">P 2/n 1 1</option>
+                              <option value="8">P 2/n 2/a 21/n</option>
+                              <option value="8">P 2/n 2/c 2/b</option>
+                              <option value="8">P 2/n 2/m 21/b</option>
+                              <option value="8">P 2/n 2/n 2/n</option>
+                              <option value="8">P 2/n 21/a 21/a</option>
+                              <option value="8">P 2/n 21/c 2/m</option>
+                              <option value="8">P 2/n 21/m 21/m</option>
+                              <option value="8">P 2/n 21/n 2/a</option>
+                              <option value="24">P 2/n -3</option>
+                              <option value="2">P 21</option>
+                              <option value="2">P 21 1 1</option>
+                              <option value="4">P 21 2 2</option>
+                              <option value="4">P 21 2 21</option>
+                              <option value="4">P 21 21 2</option>
+                              <option value="4">P 21 21 21</option>
+                              <option value="12">P 21 3</option>
+                              <option value="4">P 21 a b</option>
+                              <option value="4">P 21 a m</option>
+                              <option value="4">P 21 c a</option>
+                              <option value="4">P 21 c n</option>
+                              <option value="4">P 21 m a</option>
+                              <option value="4">P 21 m n</option>
+                              <option value="4">P 21 n b</option>
+                              <option value="4">P 21 n m</option>
+                              <option value="24">P 21/a -3</option>
+                              <option value="4">P 21/b</option>
+                              <option value="4">P 21/b 1 1</option>
+                              <option value="8">P 21/b 2/a 2/b</option>
+                              <option value="8">P 21/b 2/c 21/n</option>
+                              <option value="8">P 21/b 2/m 2/n</option>
+                              <option value="8">P 21/b 2/n 21/b</option>
+                              <option value="8">P 21/b 21/a 2/m</option>
+                              <option value="8">P 21/b 21/c 21/a</option>
+                              <option value="8">P 21/b 21/m 2/a</option>
+                              <option value="8">P 21/b 21/n 21/m</option>
+                              <option value="4">P 21/c</option>
+                              <option value="4">P 21/c 1 1</option>
+                              <option value="8">P 21/c 2/a 21/m</option>
+                              <option value="8">P 21/c 2/c 2/a</option>
+                              <option value="8">P 21/c 2/m 21/a</option>
+                              <option value="8">P 21/c 2/n 2/m</option>
+                              <option value="8">P 21/c 21/a 21/b</option>
+                              <option value="8">P 21/c 21/c 2/n</option>
+                              <option value="8">P 21/c 21/m 21/n</option>
+                              <option value="8">P 21/c 21/n 2/b</option>
+                              <option value="4">P 21/m</option>
+                              <option value="4">P 21/m 1 1</option>
+                              <option value="8">P 21/m 2/a 2/m</option>
+                              <option value="8">P 21/m 2/c 21/a</option>
+                              <option value="8">P 21/m 2/m 2/a</option>
+                              <option value="8">P 21/m 2/n 21/m</option>
+                              <option value="8">P 21/m 21/a 2/b</option>
+                              <option value="8">P 21/m 21/c 21/n</option>
+                              <option value="8">P 21/m 21/m 2/n</option>
+                              <option value="8">P 21/m 21/n 21/b</option>
+                              <option value="4">P 21/n 1 1</option>
+                              <option value="8">P 21/n 2/a 21/b</option>
+                              <option value="8">P 21/n 2/c 2/n</option>
+                              <option value="8">P 21/n 2/m 21/n</option>
+                              <option value="8">P 21/n 2/n 2/b</option>
+                              <option value="8">P 21/n 21/a 21/m</option>
+                              <option value="8">P 21/n 21/c 2/a</option>
+                              <option value="8">P 21/n 21/m 21/a</option>
+                              <option value="8">P 21/n 21/n 2/m</option>
+                              <option value="3">P 3</option>
+                              <option value="6">P -3</option>
+                              <option value="6">P 3 1 2</option>
+                              <option value="12">P -3 1 2/c</option>
+                              <option value="12">P -3 1 2/m</option>
+                              <option value="6">P 3 1 c</option>
+                              <option value="12">P -3 1 c</option>
+                              <option value="6">P 3 1 m</option>
+                              <option value="12">P -3 1 m</option>
+                              <option value="6">P 3 2 1</option>
+                              <option value="12">P -3 2/c 1</option>
+                              <option value="12">P -3 2/m 1</option>
+                              <option value="6">P 3 c 1</option>
+                              <option value="12">P -3 c 1</option>
+                              <option value="6">P 3 m 1</option>
+                              <option value="12">P -3 m 1</option>
+                              <option value="3">P 31</option>
+                              <option value="6">P 31 1 2</option>
+                              <option value="6">P 31 2 1</option>
+                              <option value="3">P 32</option>
+                              <option value="6">P 32 1 2</option>
+                              <option value="6">P 32 2 1</option>
+                              <option value="4">P 4</option>
+                              <option value="4">P -4</option>
+                              <option value="8">P 4 2 2</option>
+                              <option value="8">P -4 2 c</option>
+                              <option value="8">P -4 2 m</option>
+                              <option value="8">P 4 21 2</option>
+                              <option value="8">P -4 21 c</option>
+                              <option value="8">P -4 21 m</option>
+                              <option value="24">P 4 3 2</option>
+                              <option value="24">P -4 3 m</option>
+                              <option value="24">P -4 3 n</option>
+                              <option value="8">P -4 b 2</option>
+                              <option value="8">P 4 b m</option>
+                              <option value="8">P -4 c 2</option>
+                              <option value="8">P 4 c c</option>
+                              <option value="8">P -4 m 2</option>
+                              <option value="8">P 4 m m</option>
+                              <option value="8">P -4 n 2</option>
+                              <option value="8">P 4 n c</option>
+                              <option value="8">P 4/m</option>
+                              <option value="16">P 4/m 2/c 2/c</option>
+                              <option value="16">P 4/m 2/m 2/m</option>
+                              <option value="16">P 4/m 21/b m</option>
+                              <option value="16">P 4/m 21/n c</option>
+                              <option value="48">P 4/m -3 2/m</option>
+                              <option value="16">P 4/m b m</option>
+                              <option value="16">P 4/m c c</option>
+                              <option value="16">P 4/m m m</option>
+                              <option value="16">P 4/m n c</option>
+                              <option value="8">P 4/n</option>
+                              <option value="16">P 4/n 2/b 2/m</option>
+                              <option value="16">P 4/n 2/n 2/c</option>
+                              <option value="16">P 4/n 21/c c</option>
+                              <option value="16">P 4/n 21/m m</option>
+                              <option value="48">P 4/n -3 2/n</option>
+                              <option value="16">P 4/n b m</option>
+                              <option value="16">P 4/n c c</option>
+                              <option value="16">P 4/n m m</option>
+                              <option value="16">P 4/n n c</option>
+                              <option value="4">P 41</option>
+                              <option value="8">P 41 2 2</option>
+                              <option value="8">P 41 21 2</option>
+                              <option value="24">P 41 3 2</option>
+                              <option value="4">P 42</option>
+                              <option value="8">P 42 2 2</option>
+                              <option value="8">P 42 21 2</option>
+                              <option value="24">P 42 3 2</option>
+                              <option value="8">P 42 b c</option>
+                              <option value="8">P 42 c m</option>
+                              <option value="8">P 42 m c</option>
+                              <option value="8">P 42 n m</option>
+                              <option value="8">P 42/m</option>
+                              <option value="16">P 42/m 2/c 2/m</option>
+                              <option value="16">P 42/m 2/m 2/c</option>
+                              <option value="16">P 42/m 21/b 2/c</option>
+                              <option value="16">P 42/m 21/n 2/m</option>
+                              <option value="48">P 42/m -3 2/n</option>
+                              <option value="16">P 42/m b c</option>
+                              <option value="16">P 42/m c m</option>
+                              <option value="16">P 42/m m c</option>
+                              <option value="16">P 42/m n m</option>
+                              <option value="8">P 42/n</option>
+                              <option value="16">P 42/n 2/b 2/c</option>
+                              <option value="16">P 42/n 2/n 2/m</option>
+                              <option value="16">P 42/n 21/c 2/m</option>
+                              <option value="16">P 42/n 21/m 2/c</option>
+                              <option value="48">P 42/n -3 2/m</option>
+                              <option value="16">P 42/n b c</option>
+                              <option value="16">P 42/n c m</option>
+                              <option value="16">P 42/n m c</option>
+                              <option value="16">P 42/n n m</option>
+                              <option value="4">P 43</option>
+                              <option value="8">P 43 2 2</option>
+                              <option value="8">P 43 21 2</option>
+                              <option value="24">P 43 3 2</option>
+                              <option value="6">P 6</option>
+                              <option value="6">P -6</option>
+                              <option value="12">P 6 2 2</option>
+                              <option value="12">P -6 2 c</option>
+                              <option value="12">P -6 2 m</option>
+                              <option value="12">P -6 c 2</option>
+                              <option value="12">P 6 c c</option>
+                              <option value="12">P -6 m 2</option>
+                              <option value="12">P 6 m m</option>
+                              <option value="12">P 6/m</option>
+                              <option value="24">P 6/m 2/c 2/c</option>
+                              <option value="24">P 6/m 2/m 2/m</option>
+                              <option value="24">P 6/m c c</option>
+                              <option value="24">P 6/m m m</option>
+                              <option value="6">P 61</option>
+                              <option value="12">P 61 2 2</option>
+                              <option value="6">P 62</option>
+                              <option value="12">P 62 2 2</option>
+                              <option value="6">P 63</option>
+                              <option value="12">P 63 2 2</option>
+                              <option value="12">P 63 c m</option>
+                              <option value="12">P 63 m c</option>
+                              <option value="12">P 63/m</option>
+                              <option value="24">P 63/m 2/c 2/m</option>
+                              <option value="24">P 63/m 2/m 2/c</option>
+                              <option value="24">P 63/m c m</option>
+                              <option value="24">P 63/m m c</option>
+                              <option value="6">P 64</option>
+                              <option value="12">P 64 2 2</option>
+                              <option value="6">P 65</option>
+                              <option value="12">P 65 2 2</option>
+                              <option value="24">P a -3</option>
+                              <option value="2">P b</option>
+                              <option value="2">P b 1 1</option>
+                              <option value="4">P b 2 b</option>
+                              <option value="4">P b 2 n</option>
+                              <option value="4">P b 21 a</option>
+                              <option value="4">P b 21 m</option>
+                              <option value="4">P b a 2</option>
+                              <option value="8">P b a a</option>
+                              <option value="8">P b a b</option>
+                              <option value="8">P b a m</option>
+                              <option value="8">P b a n</option>
+                              <option value="4">P b c 21</option>
+                              <option value="8">P b c a</option>
+                              <option value="8">P b c b</option>
+                              <option value="8">P b c m</option>
+                              <option value="8">P b c n</option>
+                              <option value="4">P b m 2</option>
+                              <option value="8">P b m a</option>
+                              <option value="8">P b m b</option>
+                              <option value="8">P b m m</option>
+                              <option value="8">P b m n</option>
+                              <option value="4">P b n 21</option>
+                              <option value="8">P b n a</option>
+                              <option value="8">P b n b</option>
+                              <option value="8">P b n m</option>
+                              <option value="8">P b n n</option>
+                              <option value="2">P c</option>
+                              <option value="2">P c 1 1</option>
+                              <option value="4">P c 2 a</option>
+                              <option value="4">P c 2 m</option>
+                              <option value="4">P c 21 b</option>
+                              <option value="4">P c 21 n</option>
+                              <option value="4">P c a 21</option>
+                              <option value="8">P c a a</option>
+                              <option value="8">P c a b</option>
+                              <option value="8">P c a m</option>
+                              <option value="8">P c a n</option>
+                              <option value="4">P c c 2</option>
+                              <option value="8">P c c a</option>
+                              <option value="8">P c c b</option>
+                              <option value="8">P c c m</option>
+                              <option value="8">P c c n</option>
+                              <option value="4">P c m 21</option>
+                              <option value="8">P c m a</option>
+                              <option value="8">P c m b</option>
+                              <option value="8">P c m m</option>
+                              <option value="8">P c m n</option>
+                              <option value="4">P c n 2</option>
+                              <option value="8">P c n a</option>
+                              <option value="8">P c n b</option>
+                              <option value="8">P c n m</option>
+                              <option value="8">P c n n</option>
+                              <option value="2">P m</option>
+                              <option value="2">P m 1 1</option>
+                              <option value="4">P m 2 a</option>
+                              <option value="4">P m 2 m</option>
+                              <option value="4">P m 21 b</option>
+                              <option value="4">P m 21 n</option>
+                              <option value="24">P m -3</option>
+                              <option value="48">P m -3 m</option>
+                              <option value="48">P m -3 n</option>
+                              <option value="4">P m a 2</option>
+                              <option value="8">P m a a</option>
+                              <option value="8">P m a b</option>
+                              <option value="8">P m a m</option>
+                              <option value="8">P m a n</option>
+                              <option value="4">P m c 21</option>
+                              <option value="8">P m c a</option>
+                              <option value="8">P m c b</option>
+                              <option value="8">P m c m</option>
+                              <option value="8">P m c n</option>
+                              <option value="4">P m m 2</option>
+                              <option value="8">P m m a</option>
+                              <option value="8">P m m b</option>
+                              <option value="8">P m m m</option>
+                              <option value="8">P m m n</option>
+                              <option value="4">P m n 21</option>
+                              <option value="8">P m n a</option>
+                              <option value="8">P m n b</option>
+                              <option value="8">P m n m</option>
+                              <option value="8">P m n n</option>
+                              <option value="2">P n 1 1</option>
+                              <option value="4">P n 2 b</option>
+                              <option value="4">P n 2 n</option>
+                              <option value="4">P n 21 a</option>
+                              <option value="4">P n 21 m</option>
+                              <option value="24">P n -3</option>
+                              <option value="48">P n -3 m</option>
+                              <option value="48">P n -3 n</option>
+                              <option value="4">P n a 21</option>
+                              <option value="8">P n a a</option>
+                              <option value="8">P n a b</option>
+                              <option value="8">P n a m</option>
+                              <option value="8">P n a n</option>
+                              <option value="4">P n c 2</option>
+                              <option value="8">P n c a</option>
+                              <option value="8">P n c b</option>
+                              <option value="8">P n c m</option>
+                              <option value="8">P n c n</option>
+                              <option value="4">P n m 21</option>
+                              <option value="4">P n m a</option>
+                              <option value="8">P n m b</option>
+                              <option value="8">P n m m</option>
+                              <option value="8">P n m n</option>
+                              <option value="4">P n n 2</option>
+                              <option value="8">P n n a</option>
+                              <option value="8">P n n b</option>
+                              <option value="8">P n n m</option>
+                              <option value="8">P n n n</option>
+                              <option value="9">R 3</option>
+                              <option value="18">R -3</option>
+                              <option value="18">R 3 2</option>
+                              <option value="36">R -3 2/c</option>
+                              <option value="36">R -3 2/m</option>
+                              <option value="18">R 3 c</option>
+                              <option value="36">R -3 c</option>
+                              <option value="18">R 3 m</option>
+                              <option value="36">R -3 m</option>  
+                        </select>
+                    </td>
+                </tr>
+                <tr class="data">
+                    <td><b>Number of Asymmetric Units</b></td>
+                    <td><input type="number" name="nsym" value="4" min="1"></td>
+                </tr>
+            </table>
+            <br>
+            <button type="button" class="calculate-button" onClick="calculateAll()">Calculate</button>
+            <br>
+            <table>
+                <tr class="header">
+                    <td><b>Molecular Weight</b></td>
+                    <td class="data"><input type="text" name="MolecularWeight" readonly> g/mol</td>
+                </tr>
+                <tr class="header" id="doubleMWRow" style="display: none;">
+                    <td><b>Molecular Weight of Duplex</b></td>
+                    <td class="data"><input type="text" name="DoubleMolecularWeight" readonly> g/mol</td>
+                </tr>
+                <tr class="header">
+                    <td width="193" align="center"><b>Volume</b></td>
+                    <td class="data" width="289" align="center"><input type="text" name="Volume" readonly> Å<sup>3</sup></td>
+                </tr>
+                <tr class="header">
+                    <td><b>Volume of Asymmetric Unit</b></td>
+                    <td class="data"><input type="text" name="Z" readonly> Å<sup>3</sup></td>
+                </tr>
+            </table>
+        </form>
+        <p>
+        <div id="matthewsCoefficient"></div>
+    </div>
+
+    <script>
+        function set_nsym() {
+            var n = document.calc_form.spg.selectedIndex;
+            var nsym = parseFloat(document.calc_form.spg.options[n].value);
+            document.calc_form.nsym.value = nsym;
+        }
+
+        function calculateVolume() {
+            var a = parseFloat(document.calc_form.a.value);
+            var b = parseFloat(document.calc_form.b.value);
+            var c = parseFloat(document.calc_form.c.value);
+            var alpha = parseFloat(document.calc_form.al.value);
+            var beta = parseFloat(document.calc_form.be.value);
+            var gamma = parseFloat(document.calc_form.ga.value);
+            var nsym = parseFloat(document.calc_form.nsym.value);
+
+            var alphaRad = Math.PI * alpha / 180.0;
+            var betaRad = Math.PI * beta / 180.0;
+            var gammaRad = Math.PI * gamma / 180.0;
+
+            var volume = a * b * c * Math.sqrt(1 - Math.cos(alphaRad) * Math.cos(alphaRad)
+                - Math.cos(betaRad) * Math.cos(betaRad) - Math.cos(gammaRad) * Math.cos(gammaRad)
+                + 2 * Math.cos(alphaRad) * Math.cos(betaRad) * Math.cos(gammaRad));
+            
+            var z = volume / nsym;
+
+            document.calc_form.Volume.value = volume.toFixed(2);
+            document.calc_form.Z.value = z.toFixed(2);
+
+            return { volume, z };
+        }
+
+        function calculateMolecularWeight(sequence, isRNA) {
+            const counts = {
+                G: (sequence.match(/G/g) || []).length,
+                A: (sequence.match(/A/g) || []).length,
+                C: (sequence.match(/C/g) || []).length,
+            };
+            
+            if (isRNA) {
+                counts.U = (sequence.match(/U/g) || []).length;
+            } else {
+                counts.T = (sequence.match(/T/g) || []).length;
+            }
+
+            const totalBases = Object.values(counts).reduce((a, b) => a + b, 0);
+            let molecularWeight = 0;
+
+            if (isRNA) {
+                molecularWeight = counts.G * 363.22 + counts.A * 347.22 + counts.C * 323.20 + counts.U * 324.18;
+            } else {
+                molecularWeight = counts.G * 347.22 + counts.A * 331.22 + counts.C * 307.20 + counts.T * 322.21;
+            }
+
+            molecularWeight -= 18 * (totalBases - 1) + 78.97;
+
+            return molecularWeight;
+        }
+
+        function getComplementarySequence(sequence, isRNA) {
+            const complementMap = {
+                'A': isRNA ? 'U' : 'T',
+                'T': 'A',
+                'U': 'A',
+                'C': 'G',
+                'G': 'C'
+            };
+            return sequence.split('').map(base => complementMap[base]).join('');
+        }
+
+        function formatSequence(input) {
+            let sequence = input.replace(/[^ACGTU]/gi, '').toUpperCase();
+            return sequence.replace(/(.{3})/g, '$1 ').trim();
+        }
+
+        document.getElementById('sequence').addEventListener('input', function(e) {
+            let cursorPosition = this.selectionStart;
+            let originalLength = this.value.length;
+            this.value = formatSequence(this.value);
+            let newLength = this.value.length;
+            
+            cursorPosition += (newLength - originalLength);
+            this.setSelectionRange(cursorPosition, cursorPosition);
+        });
+
+        function calculateMatthewsCoefficient(volumeAsymmetricUnit, molecularWeight, n) {
+            return volumeAsymmetricUnit / (n * molecularWeight);
+        }
+
+        function calculateAll() {
+            const { volume, z } = calculateVolume();
+
+            const sequence = document.getElementById('sequence').value.replace(/\s/g, '').toUpperCase();
+            const isRNA = document.querySelector('input[name="nucleicAcid"]:checked').value === 'RNA';
+            const showDouble = document.getElementById('showDouble').checked;
+
+            const molecularWeight = calculateMolecularWeight(sequence, isRNA);
+            let totalMolecularWeight = molecularWeight;
+
+            if (showDouble) {
+                const complementarySequence = getComplementarySequence(sequence, isRNA);
+                const complementaryMW = calculateMolecularWeight(complementarySequence, isRNA);
+                totalMolecularWeight += complementaryMW;
+                document.calc_form.DoubleMolecularWeight.value = totalMolecularWeight.toFixed(2);
+                document.getElementById('doubleMWRow').style.display = '';
+            } else {
+                document.getElementById('doubleMWRow').style.display = 'none';
+            }
+
+            document.calc_form.MolecularWeight.value = molecularWeight.toFixed(2);
+
+            let matthewsHtml = '';
+            const tableTitle = showDouble ? 'Number of Molecules' : 'Number of Strands';
+            matthewsHtml += `<table class="matthews-table"><tr><th>${tableTitle}</th><th>Matthews Coefficient (V<sub>M</sub>)</th><th> (1.68,3.53) </th></tr>`;
+
+            const nValues = showDouble 
+                ? [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+                : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
+            nValues.forEach(n => {
+                const matthews = calculateMatthewsCoefficient(z, totalMolecularWeight, n);
+                const inRange = matthews >= 1.68 && matthews <= 3.53;
+                matthewsHtml += `<tr>
+                    <td>${n}</td>
+                    <td>${matthews.toFixed(2)}　Å<sup>3</sup>mol/g</td>
+                    <td>${inRange ? '〇' : ''}</td>
+                </tr>`;
+            });
+
+            matthewsHtml += '</table>';
+            document.getElementById('matthewsCoefficient').innerHTML = matthewsHtml;
+        }
+
+        calculateAll();
+    </script>
+    <script>
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        console.log('beforeinstallprompt has been suppressed.');
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW registered:', reg.scope))
+            .catch(err => console.error('SW registration failed:', err));
+        });
+      }
+    </script>
+</body>
+</html>
