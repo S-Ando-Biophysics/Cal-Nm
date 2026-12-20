@@ -579,8 +579,6 @@
             white-space: nowrap;
             border: 0;
         }
-        /* Desktop: the left input panel establishes the grid row height.
-           The results panel and table expand or shrink to match it. */
         @media (min-width: 1121px) {
             .topbar-inner {
                 min-height: 76px;
@@ -949,8 +947,7 @@
     </main>
 
     <script>
-        // XDS assigns International Tables space-group numbers (1–230).
-        // Read only active parameters; XDS uses ! for comments.
+
         function readXdsParameters(text) {
             const groups = [];
             const cells = [];
@@ -1033,8 +1030,6 @@
 
         function getImportSetting(number, cell) {
             const [a, b, c, alpha, beta, gamma] = cell;
-            // Determine the axis setting from rounded integers, without changing
-            // the experimental values used in the volume calculations.
             const nearInteger = (x, y) => Math.abs(Math.round(x) - Math.round(y)) <= 1;
             const sameIntegerGroup = values => {
                 const rounded = values.map(value => Math.round(value));
@@ -1074,14 +1069,11 @@
                     ' is not in the supported protein-crystal space-group list.');
             }
             const setting = getImportSetting(spaceGroupNumber, cell);
-            // The short monoclinic symbol identifies the space-group type; the
-            // alternative unique-axis symbols are preserved in the reference CSV.
             const importSetting = setting === 'a' || setting === 'c' ? 'standard' : setting;
             const index = Array.from(form.spg.options).findIndex(option =>
                 Number(option.dataset.number) === spaceGroupNumber && option.dataset.importSetting === importSetting);
             if (index === -1) throw new Error('No matching space-group setting was found.');
 
-            // Commit the new values only after the entire file has been validated.
             ['a', 'b', 'c', 'al', 'be', 'ga'].forEach((name, i) => {
                 form[name].value = cell[i];
                 delete form[name].dataset.example;
@@ -1137,9 +1129,6 @@
             }
         });
 
-        // Conventional unit-cell angle constraints, using the standard unique-b
-        // monoclinic setting and hexagonal axes for P trigonal/hexagonal and H groups.
-        // Rhombohedral R axes have equal, but not numerically fixed, angles.
         function fixedCellAngles(number, setting) {
             if (number === 1 || setting === 'R') return [null, null, null];
             if (number >= 3 && number <= 5) {
@@ -1161,12 +1150,11 @@
             ['al', 'be', 'ga'].forEach((name, i) => {
                 const field = form[name];
                 const value = fixed[i];
-                // Automatic angles are visually distinguished but remain editable.
+
                 field.readOnly = false;
                 delete field.dataset.autoAngle;
                 if (value === null) return;
 
-                // Imported experimental values must not be rounded or silently overwritten.
                 if (preserveValues) {
                     if (Math.abs(Number(field.value) - value) <= 1e-8) field.dataset.autoAngle = 'true';
                 } else {
@@ -1209,8 +1197,7 @@
                     if (option.dataset.importSetting === 'H' && setting !== 'H') {
                         throw new Error('H 3 and H 3 2 require hexagonal axes. Select the corresponding R group for rhombohedral axes.');
                     }
-                    // The table uses hexagonal-axis multiplicities (9 or 18);
-                    // primitive rhombohedral cells contain one third as many ASUs.
+
                     if (setting === 'R') nsym /= 3;
                 } catch (error) {
                     form.nsym.value = '';
