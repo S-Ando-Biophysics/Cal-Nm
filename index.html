@@ -3,115 +3,714 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cal-Nm</title>
+    <title>Calculator of the Number of Molecules in the Asymmetric Unit</title>
     <style>
+        :root {
+            color-scheme: light;
+            --page: #f2f5f7;
+            --surface: #ffffff;
+            --ink: #152f40;
+            --muted: #5a6e7d;
+            --line: #dce5e9;
+            --accent: #087d73;
+            --accent-dark: #06685f;
+            --editable-bg: #f0f8f1;
+            --editable-selected: #dbefdf;
+            --editable-border: #bcd7c1;
+            --neutral-bg: #edf0f2;
+            --neutral-light: #f4f5f6;
+            --neutral-border: #d0d5d9;
+            --neutral-action: #4c5963;
+            --neutral-action-hover: #39454e;
+            --success: #187c50;
+            --danger: #b42335;
+            --radius: 15px;
+        }
+
+        * { box-sizing: border-box; }
         body {
-            font-family: Arial;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
             margin: 0;
-            background-color: #ffffff;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background: var(--page);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
-        .container{
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 0px rgba(0,0,0,0.1);
-            max-width: 800px;
-            width: 100%;
+        button, input, select, textarea { font: inherit; }
+        [hidden] { display: none !important; }
+        .topbar {
+            background: #163547;
+            color: white;
+            border-bottom: 3px solid #24a99b;
         }
-        h2 {
-            text-align: center;
-        }
-        form {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .input-group {
-            margin-bottom: 10px;
-            text-align: center;
+        .topbar-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            min-height: 90px;
+            padding: 16px 32px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            width: 100%;
+            gap: 16px;
         }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            padding: 3px;
-            margin: auto;
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1 1 auto;
+            min-width: 0;
         }
-        th, td {
-            border: 1px solid #000000;
-            padding: 5px;
-            text-align: center;    
-            width: 50%;
+        .header-copy {
+            flex: 1 1 auto;
+            min-width: 0;
         }
-        tr.header {
-            background-color: #ffffff;
+        .brand-title {
+            margin: 0;
+            line-height: 1.3;
         }
-        tr.data {
-            background-color: #ffffff;
+        .header-description {
+            color: #d7e9ef;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 5px 0 0;
         }
-        input[type="text"], input[type="number"] {
-            width: 100px;
-            text-align: center;
-            border: 1px solid #000000;
-            padding: 2px;
-        }
-        select {
-            width: 40%;
-            padding: 2px;
-            border: 1px solid #000000;
-            background-color: #ffffff;
-        }
-        textarea {
-            width: 87.5%;
-            resize: none;
-            font-family: Arial;
-            padding: 5px;
-            margin-top: 2px;
-            border: 1px solid #000000;
-        }
-        input[type="radio"], input[type="checkbox"] {
-            margin-right: 0px;
-            margin-left: 15px;
-        }
-        .calculate-button {
-            background-color: #000000;
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
             color: #ffffff;
-            padding: 5px 10px;
-            font-size: 14pt;
-            border-radius: 4px;
-            margin: 10px;
-            border: none;
+            font-size: clamp(17px, 2.2vw, 24px);
+            font-weight: 750;
+            letter-spacing: -0.4px;
+            text-decoration: none;
+        }
+        .brand-icon {
+            flex: 0 0 auto;
+            display: block;
+            width: 56px;
+            height: 56px;
+            border-radius: 11px;
+            object-fit: contain;
+            background: white;
+        }
+        .source-link {
+            flex-shrink: 0;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+            color: #d7e9ef;
+            text-decoration: none;
+            padding: 8px 12px;
+            border: 1px solid #486575;
+            border-radius: 7px;
+        }
+        .source-link:hover { color: white; background: #254959; }
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 30px 32px 56px;
+        }
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            align-items: stretch;
+        }
+        .panel {
+            width: 100%;
+            min-width: 0;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: 0 3px 14px rgba(21, 47, 64, 0.045);
+        }
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 19px 24px;
+            border-bottom: 1px solid var(--line);
+        }
+        .panel-heading::before {
+            content: "";
+            width: 4px;
+            height: 22px;
+            border-radius: 3px;
+            background: #75838e;
+            flex: none;
+        }
+        .panel-heading h2 {
+            font-size: 18px;
+            line-height: 1.35;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.25px;
+        }
+        .panel-body { padding: 22px 24px 24px; }
+        .field-section + .field-section {
+            margin-top: 24px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+        }
+        .field-section + .lattice-section {
+            margin-top: 12px;
+            padding-top: 0;
+            border-top: 0;
+        }
+        h3 {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--ink);
+            margin: 0 0 10px;
+        }
+        h3 label {
+            font: inherit;
+            color: inherit;
+        }
+        .type-row h3 { margin: 0; }
+        #sequenceHeading { margin-bottom: 9px; }
+        .type-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .field-label {
+            color: #3c5261;
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.4;
+            display: block;
+        }
+        .segmented {
+            flex: 0 0 auto;
+            border: 1px solid var(--editable-border);
+            padding: 3px;
+            margin: 0;
+            display: inline-flex;
+            gap: 3px;
+            border-radius: 9px;
+            background: var(--editable-bg);
+            min-width: 140px;
+        }
+        .segment {
+            position: relative;
+            flex: 1;
             cursor: pointer;
         }
+        .segment input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+        }
+        .segment span {
+            display: block;
+            border-radius: 6px;
+            padding: 4px 17px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 650;
+        }
+        .segment input:checked + span {
+            color: #254e32;
+            background: var(--editable-selected);
+            box-shadow: 0 1px 3px #15354719;
+        }
+        .segment input:focus-visible + span {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+        textarea, input[type="number"], select {
+            display: block;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--neutral-border);
+            background: var(--neutral-bg);
+            color: var(--ink);
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+        #sequence, .lattice-grid input[type="number"]:not([readonly]), #space-group {
+            background: var(--editable-bg);
+            border-color: var(--editable-border);
+        }
+        #space-group:invalid {
+            color: #80938a;
+        }
+        #space-group option {
+            color: var(--ink);
+        }
+        #space-group option:disabled {
+            color: #80938a;
+        }
+        .lattice-grid input[data-example="true"] {
+            color: #8a9a95;
+        }
+        .lattice-grid input[data-example="true"]:focus {
+            color: var(--ink);
+        }
+        #sequence:focus, .lattice-grid input[type="number"]:not([readonly]):focus, #space-group:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #087d7318;
+        }
+        textarea {
+            min-height: 38px;
+            padding: 6px 12px;
+            margin-top: 0;
+            resize: vertical;
+            font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            letter-spacing: 0.035em;
+        }
+        @supports (field-sizing: content) {
+            textarea {
+                field-sizing: content;
+                max-height: 180px;
+            }
+        }
+        textarea::placeholder { color: #7a8d98; font-family: "Segoe UI", Arial, sans-serif; letter-spacing: 0; }
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #3c5261;
+            cursor: pointer;
+        }
+        .checkbox-row input {
+            accent-color: var(--neutral-action);
+            width: 16px;
+            height: 16px;
+            margin: 2px 0 0;
+            flex: none;
+        }
+        .lattice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px 14px;
+        }
+        .field { min-width: 0; }
+        .lattice-grid > .field {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 4px;
+        }
+        .lattice-grid .field-label { margin-bottom: 0; }
+        .lattice-grid .field-label strong { font-size: 15px; color: var(--ink); font-weight: 650; }
+        .value-with-unit {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            gap: 8px;
+            min-width: 0;
+        }
+        .value-with-unit input[type="number"] {
+            flex: 1 1 0;
+            width: 0;
+            min-width: 0;
+            text-align: right;
+        }
+        .cell-unit {
+            flex: 0 0 auto;
+            min-width: 2em;
+            white-space: nowrap;
+            color: #708491;
+            font-size: 13px;
+        }
+        input[type="number"], select {
+            height: 38px;
+            min-width: 0;
+            padding: 6px 12px;
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="number"][readonly] {
+            color: #45535c;
+            background: var(--neutral-bg);
+            border-color: var(--neutral-border);
+            font-weight: 700;
+        }
+        .lattice-grid input[type="number"][data-auto-angle="true"] {
+            background: var(--neutral-bg);
+            border-color: var(--neutral-border);
+            color: #45535c;
+            font-weight: 700;
+        }
+        .lattice-grid input[type="number"][data-auto-angle="true"][data-example="true"] {
+            color: #8a9a95;
+        }
+        .symmetry-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+            align-items: stretch;
+            gap: 13px;
+        }
+        .symmetry-grid > .field {
+            display: flex;
+            flex-direction: column;
+        }
+        .symmetry-grid > .field > select,
+        .symmetry-grid > .field > input {
+            margin-top: auto;
+        }
+        .symmetry-grid h3 { margin-bottom: 9px; }
+        .xds-import {
+            background: var(--neutral-bg);
+            border: 1px solid var(--neutral-border);
+            border-radius: 9px;
+            padding: 12px;
+            margin-top: 24px;
+        }
+        .xds-file-control {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .xds-import-title {
+            min-width: 0;
+            color: #43515b;
+            font-weight: 600;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .xds-file-control button {
+            flex-shrink: 0;
+            background: #e1e5e8;
+            border: 1px solid #bac1c7;
+            color: #37434c;
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 650;
+            border-radius: 7px;
+            padding: 6px 11px;
+            cursor: pointer;
+            transition: background 120ms ease, border-color 120ms ease;
+        }
+        .xds-file-control button:hover { background: #d7dce0; border-color: #9ba4ad; }
+        .import-status {
+            margin: 8px 0 0;
+            font-size: 12px;
+            color: #355b5a;
+            overflow-wrap: anywhere;
+        }
+        .import-status[data-error="true"] { color: var(--danger); font-weight: 550; }
+        .import-status:empty { display: none; }
+        .calculate-button {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 12px 18px;
+            border-radius: 9px;
+            margin-top: 26px;
+            border: 1px solid var(--accent);
+            cursor: pointer;
+            min-height: 48px;
+            letter-spacing: 0.1px;
+            box-shadow: 0 2px 5px #34414b1b;
+            transition: background 140ms ease, border-color 140ms ease;
+        }
+        .calculate-button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+        button:focus-visible, a:focus-visible {
+            outline: 3px solid #61b6af;
+            outline-offset: 3px;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .calculated-section {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+        .calculated-section h3 {
+            margin-bottom: 9px;
+        }
+        .metric-card {
+            border: 1px solid var(--neutral-border);
+            background: var(--neutral-bg);
+            border-radius: 9px;
+            padding: 9px 10px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .weight-mode {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .metric-card > .metric-value,
+        .weight-mode > .metric-value {
+            margin-top: auto;
+        }
+        .metric-label {
+            display: block;
+            font-size: 12px;
+            color: #4d6370;
+            font-weight: 650;
+            line-height: 1.25;
+        }
+        .metric-value {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            gap: 6px;
+            min-width: 0;
+        }
+        .metric-card input[type="text"] {
+            flex: 0 1 auto;
+            width: 10ch;
+            min-width: 0;
+            max-width: 100%;
+            padding: 0;
+            margin: 2px 0 0;
+            line-height: 1.2;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #1b3746;
+            font-size: clamp(16px, 1.7vw, 20px);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.6px;
+        }
+        .metric-card input[type="text"]::placeholder { color: #99aab2; opacity: 1; }
+        @supports (field-sizing: content) {
+            .metric-card input[type="text"] {
+                field-sizing: content;
+                width: auto;
+                min-width: 1ch;
+            }
+        }
+        .metric-unit {
+            display: inline-block;
+            flex: 0 0 auto;
+            white-space: nowrap;
+            color: #5f7684;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .results-block {
+            min-width: 0;
+        }
+        .matthews-results { min-width: 0; }
         .matthews-table {
-            margin-top: 20px;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            overflow: hidden;
+            width: 100%;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
         }
         .matthews-table th, .matthews-table td {
-            padding: 5px;
             text-align: center;
+            padding: 5px 6px;
+            border-bottom: 1px solid #e7edf0;
+        }
+        .matthews-table th {
+            color: #526875;
+            font-weight: 650;
+            background: #dfe3e6;
+            font-size: 11px;
+            line-height: 1.45;
+            vertical-align: middle;
+        }
+        .matthews-table th:nth-child(1) { width: 28%; }
+        .matthews-table th:nth-child(2) { width: 45%; }
+        .matthews-table th:nth-child(3) { width: 27%; }
+        .matthews-table tbody tr { background: var(--neutral-light); }
+        .matthews-table tbody tr:nth-child(even) { background: var(--neutral-bg); }
+        .matthews-table tbody tr.in-range { background: #e3f2e5; color: #175e43; }
+        .matthews-table tbody tr.in-range td:nth-child(2) { font-weight: 700; }
+        .matthews-value {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .matthews-unit {
+            font-size: 11px;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+        .matthews-table tr:last-child td { border-bottom: 0; }
+        .check-mark {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--success);
+            background: #d8dfe3;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 15px;
+            flex: 0 0 auto;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        /* Desktop: the left input panel establishes the grid row height.
+           The results panel and table expand or shrink to match it. */
+        @media (min-width: 1121px) {
+            .topbar-inner {
+                min-height: 76px;
+                padding: 12px 24px;
+            }
+            .brand-icon { width: 48px; height: 48px; }
+            .brand { font-size: clamp(18px, 1.7vw, 22px); }
+            .header-description { font-size: 13px; line-height: 1.4; margin-top: 4px; }
+            .container { padding: 22px 24px 30px; }
+            .calculator-grid { gap: 20px; }
+            .panel-heading { padding: 15px 20px; }
+            .panel-heading::before { height: 20px; }
+            .panel-heading h2 { font-size: 18px; line-height: 1.3; }
+            .panel-body { padding: 18px 20px 20px; }
+            .input-panel,
+            .results-panel {
+                display: flex;
+                flex-direction: column;
+            }
+            .results-panel {
+                contain: size;
+                min-height: 0;
+            }
+            .input-panel > .panel-heading,
+            .results-panel > .panel-heading { flex: 0 0 auto; }
+            .input-panel > .panel-body {
+                flex: 1 0 auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                gap: 14px;
+            }
+            .input-panel > .panel-body > .field-section {
+                flex: 0 0 auto;
+                margin-top: 0;
+            }
+            .input-panel > .panel-body > .field-section + .field-section { padding-top: 14px; }
+            .input-panel > .panel-body > .lattice-section { padding-top: 0; }
+            .type-row { margin-bottom: 12px; }
+            .checkbox-row { margin-top: 10px; }
+            .lattice-grid { gap: 9px 12px; }
+            .lattice-grid > .field { gap: 4px; }
+            .symmetry-grid h3, #sequenceHeading { margin-bottom: 9px; }
+            .xds-import {
+                margin-top: 10px;
+                padding: 10px;
+                flex: 0 0 auto;
+            }
+            .input-actions {
+                flex: 0 0 auto;
+                min-width: 0;
+                margin-top: auto;
+            }
+            .calculated-section { margin-top: 0; padding-top: 14px; }
+            .calculated-section h3 { margin-bottom: 9px; }
+            .calculate-button { margin-top: 26px; min-height: 44px; padding: 9px 14px; }
+            .results-panel > .panel-body,
+            .results-block,
+            .matthews-results {
+                flex: 1 1 0;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+                min-height: 0;
+            }
+            .matthews-table {
+                flex: 1 1 auto;
+                height: 100%;
+                line-height: 18px;
+            }
+            .matthews-table th, .matthews-table td {
+                padding: 2px 6px;
+                vertical-align: middle;
+            }
+            .matthews-table tbody tr { height: 4.65%; }
+            .matthews-table th { line-height: 1.3; }
+            .matthews-table .check-mark {
+                width: 18px;
+                height: 18px;
+                font-size: 13px;
+                line-height: 1;
+                vertical-align: middle;
+            }
+        }
+        @media (max-width: 1120px) {
+            .container { max-width: 820px; }
+            .calculator-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+            .metric-label { min-height: 0; }
+            .xds-import-title { font-size: 13px; }
+        }
+        @media (max-width: 650px) {
+            .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 520px) {
+            .topbar-inner { min-height: 60px; padding: 12px 16px; gap: 10px; align-items: flex-start; }
+            .header-brand { gap: 9px; align-items: flex-start; }
+            .brand-icon { width: 36px; height: 36px; border-radius: 7px; }
+            .brand { font-size: 16px; }
+            .header-description { font-size: 12px; margin-top: 5px; }
+            .source-link { padding: 6px 8px; font-size: 12px; }
+            .container { padding: 22px 12px 28px; }
+            .panel { border-radius: 13px; }
+            .panel-heading { padding: 15px 17px; }
+            .panel-body { padding: 18px 17px; }
+            .lattice-grid { gap: 8px; }
+            .lattice-grid > .field { gap: 4px; }
+            .value-with-unit { gap: 4px; }
+            .cell-unit { min-width: 0; }
+            .symmetry-grid { gap: 10px; }
+            input[type="number"], select { font-size: 16px; padding: 6px 9px; }
+            textarea { font-size: 16px; }
+            .xds-import { padding: 10px; }
+            .xds-file-control { gap: 8px; }
+            .xds-import-title { font-size: 11px; }
+            .xds-file-control button { padding: 7px 9px; }
+            .check-mark { width: 22px; height: 22px; font-size: 13px; }
+            .metrics { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            .metric-card { padding: 8px 10px; }
+            .metric-label { min-height: 0; }
+        }
+        @media (max-width: 380px) {
+            .lattice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script>
-      const isSmartphone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
-      if (isSmartphone) {
-        const meta = document.querySelector('meta[name="viewport"]');
-        meta.setAttribute(
-          'content',
-          'width=device-width, initial-scale=0.5, maximum-scale=0.5, user-scalable=no'
-        );
-      }
-    </script>
     <link rel="icon" type="image/png" href="Icons/icon-120.png" />
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#F2F2F2" />
+    <meta name="theme-color" content="#163547" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="apple-touch-icon" sizes="120x120" href="Icons/icon-120.png" />
@@ -119,828 +718,515 @@
     <link rel="apple-touch-icon" sizes="180x180" href="Icons/icon-180.png" />
 </head>
 <body>
-    <div class="container">
-        <h2>Calculator of the Number of Molecules in the Asymmetric Unit</h2>
-        <br>
-        <form name="calc_form" action="./">
-                <center>            
-                <div class="input-group">
-                <label>
-                    <input type="radio" name="nucleicAcid" value="RNA" checked> RNA
-                </label>
-                <label>
-                    <input type="radio" name="nucleicAcid" value="DNA"> DNA
-                </label>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="header-brand">
+                <img class="brand-icon" src="Icons/icon-120.png" alt="" width="56" height="56">
+                <div class="header-copy">
+                    <h1 class="brand-title"><a class="brand" href="./">Calculator of the Number of Molecules in the Asymmetric Unit</a></h1>
+                    <p class="header-description">This website estimates the number of nucleic acid molecules in the asymmetric unit of a crystal using the Matthews coefficient.</p>
+                </div>
             </div>
-            </center>
-            <div class="input-group">
-                <label for="sequence">Sequence: </label>
-                <textarea id="sequence" rows="1"></textarea>
-            </div>
-            <center>
-            <div class="input-group">
-                <label>
-                    <input type="checkbox" id="showDouble">
-                    double strand (include complementary sequence)
-                </label>
-            </div>
-            </center>
-            <br>
-            <table>
-                <tr class="header">
-                    <th>Lattice Constant</th>
-                    <th>Value</th>
-                </tr>
-                <tr class="data">
-                    <td>a</td>
-                    <td><input type="number" name="a" value="24.9" step="0.1"> Å</td>
-                </tr>
-                <tr class="data">
-                    <td>b</td>
-                    <td><input type="number" name="b" value="40.4" step="0.1"> Å</td>
-                </tr>
-                <tr class="data">
-                    <td>c</td>
-                    <td><input type="number" name="c" value="66.2" step="0.1"> Å</td>
-                </tr>
-                <tr class="data">
-                    <td>α</td>
-                    <td><input type="number" name="al" value="90.0" step="0.1"> °</td>
-                </tr>
-                <tr class="data">
-                    <td>β</td>
-                    <td><input type="number" name="be" value="90.0" step="0.1"> °</td>
-                </tr>
-                <tr class="data">
-                    <td>γ</td>
-                    <td><input type="number" name="ga" value="90.0" step="0.1"> °</td>
-                </tr>
-            </table>
-            <br>
-            <table>
-                <tr class="data">
-                    <td><b>Space Group</b></td>
-                    <td>
-                        <select name="spg" size="1" onChange="set_nsym()">
-                              <option value="4">A 1 1 2</option>
-                              <option value="8">A 1 1 2/a</option>
-                              <option value="8">A 1 1 2/m</option>
-                              <option value="8">A 1 1 2/n</option>
-                              <option value="4">A 1 1 a</option>
-                              <option value="4">A 1 1 m</option>
-                              <option value="4">A 1 1 n</option>
-                              <option value="4">A 1 2 1</option>
-                              <option value="8">A 1 2/a 1</option>
-                              <option value="8">A 1 2/m 1</option>
-                              <option value="8">A 1 2/n 1</option>
-                              <option value="4">A 1 a 1</option>
-                              <option value="4">A 1 m 1</option>
-                              <option value="4">A 1 n 1</option>
-                              <option value="8">A 2 2 2</option>
-                              <option value="8">A 2 a a</option>
-                              <option value="8">A 2 m m</option>
-                              <option value="16">A 2/b 2/a 2/a</option>
-                              <option value="16">A 2/b 2/m 2/m</option>
-                              <option value="16">A 2/c 2/a 2/a</option>
-                              <option value="16">A 2/c 2/m 2/m</option>
-                              <option value="16">A 2/e 2/a 2/a</option>
-                              <option value="16">A 2/e 2/a 2/a</option>
-                              <option value="16">A 2/e 2/m 2/m</option>
-                              <option value="16">A 2/e 2/m 2/m</option>
-                              <option value="16">A 2/m 2/a 2/a</option>
-                              <option value="16">A 2/m 2/m 2/m</option>
-                              <option value="8">A 21 2 2</option>
-                              <option value="8">A 21 a m</option>
-                              <option value="8">A 21 m a</option>
-                              <option value="16">A 21/b 2/m a</option>
-                              <option value="16">A 21/c 2/a 2/m</option>
-                              <option value="16">A 21/e 2/a 2/m</option>
-                              <option value="16">A 21/e 2/m a</option>
-                              <option value="16">A 21/m 2/a 2/m</option>
-                              <option value="16">A 21/m 2/m 2/a</option>
-                              <option value="8">A b a 2</option>
-                              <option value="16">A b a a</option>
-                              <option value="8">A b m 2</option>
-                              <option value="16">A b m a</option>
-                              <option value="16">A b m m</option>
-                              <option value="8">A c 2 a</option>
-                              <option value="8">A c 2 m</option>
-                              <option value="16">A c a a</option>
-                              <option value="16">A c a m</option>
-                              <option value="16">A c m m</option>
-                              <option value="8">A e 2 a</option>
-                              <option value="8">A e 2 m</option>
-                              <option value="8">A e a 2</option>
-                              <option value="16">A e a a</option>
-                              <option value="16">A e a a</option>
-                              <option value="16">A e a m</option>
-                              <option value="8">A e m 2</option>
-                              <option value="16">A e m a</option>
-                              <option value="16">A e m m</option>
-                              <option value="16">A e m m</option>
-                              <option value="8">A m 2 a</option>
-                              <option value="8">A m 2 m</option>
-                              <option value="8">A m a 2</option>
-                              <option value="16">A m a a</option>
-                              <option value="16">A m a m</option>
-                              <option value="8">A m m 2</option>
-                              <option value="16">A m m a</option>
-                              <option value="16">A m m m</option>
-                              <option value="4">B 1 1 2</option>
-                              <option value="8">B 1 1 2/b</option>
-                              <option value="8">B 1 1 2/m</option>
-                              <option value="8">B 1 1 2/n</option>
-                              <option value="4">B 1 1 b</option>
-                              <option value="4">B 1 1 m</option>
-                              <option value="4">B 1 1 n</option>
-                              <option value="4">B 2</option>
-                              <option value="4">B 2 1 1</option>
-                              <option value="8">B 2 2 2</option>
-                              <option value="8">B 2 21 2</option>
-                              <option value="8">B 2 c b</option>
-                              <option value="8">B 2 c m</option>
-                              <option value="8">B 2 e b</option>
-                              <option value="8">B 2 e m</option>
-                              <option value="8">B 2 m b</option>
-                              <option value="8">B 2 m m</option>
-                              <option value="8">B 2/b</option>
-                              <option value="8">B 2/b 1 1</option>
-                              <option value="16">B 2/b 2/a 2/b</option>
-                              <option value="16">B 2/b 2/c 2/b</option>
-                              <option value="16">B 2/b 2/e 2/b</option>
-                              <option value="16">B 2/b 2/e 2/b</option>
-                              <option value="16">B 2/b 2/m 2/b</option>
-                              <option value="16">B 2/b 21/c 2/m</option>
-                              <option value="16">B 2/b 21/e 2/m</option>
-                              <option value="16">B 2/b 21/m 2/m</option>
-                              <option value="8">B 2/m</option>
-                              <option value="8">B 2/m 1 1</option>
-                              <option value="16">B 2/m 2/a 2/m</option>
-                              <option value="16">B 2/m 2/c 2/m</option>
-                              <option value="16">B 2/m 2/e 2/m</option>
-                              <option value="16">B 2/m 2/e 2/m</option>
-                              <option value="16">B 2/m 2/m 2/m</option>
-                              <option value="16">B 2/m 21/a 2/b</option>
-                              <option value="16">B 2/m 21/e 2/b</option>
-                              <option value="16">B 2/m 21/m 2/b</option>
-                              <option value="8">B 2/n 1 1</option>
-                              <option value="4">B b</option>
-                              <option value="4">B b 1 1</option>
-                              <option value="8">B b 2 b</option>
-                              <option value="8">B b 21 m</option>
-                              <option value="8">B b a 2</option>
-                              <option value="16">B b a b</option>
-                              <option value="16">B b c b</option>
-                              <option value="16">B b c m</option>
-                              <option value="8">B b e 2</option>
-                              <option value="16">B b e b</option>
-                              <option value="16">B b e b</option>
-                              <option value="16">B b e m</option>
-                              <option value="8">B b m 2</option>
-                              <option value="16">B b m b</option>
-                              <option value="16">B b m m</option>
-                              <option value="4">B m</option>
-                              <option value="4">B m 1 1</option>
-                              <option value="8">B m 2 m</option>
-                              <option value="8">B m 21 b</option>
-                              <option value="8">B m a 2</option>
-                              <option value="16">B m a b</option>
-                              <option value="16">B m a m</option>
-                              <option value="16">B m c m</option>
-                              <option value="8">B m e 2</option>
-                              <option value="16">B m e b</option>
-                              <option value="16">B m e m</option>
-                              <option value="16">B m e m</option>
-                              <option value="8">B m m 2</option>
-                              <option value="16">B m m b</option>
-                              <option value="16">B m m m</option>
-                              <option value="4">B n 1 1</option>
-                              <option value="4">C 1 2 1</option>
-                              <option value="8">C 1 2/c 1</option>
-                              <option value="8">C 1 2/m 1</option>
-                              <option value="8">C 1 2/n 1</option>
-                              <option value="4">C 1 c 1</option>
-                              <option value="4">C 1 m 1</option>
-                              <option value="4">C 1 n 1</option>
-                              <option value="4">C 2</option>
-                              <option value="4">C 2 1 1</option>
-                              <option value="8">C 2 2 2</option>
-                              <option value="8">C 2 2 21</option>
-                              <option value="8">C 2 c b</option>
-                              <option value="8">C 2 c e</option>
-                              <option value="8">C 2 c m</option>
-                              <option value="8">C 2 m b</option>
-                              <option value="8">C 2 m e</option>
-                              <option value="8">C 2 m m</option>
-                              <option value="8">C 2/c</option>
-                              <option value="8">C 2/c 1 1</option>
-                              <option value="16">C 2/c 2/c 2/a</option>
-                              <option value="16">C 2/c 2/c 2/b</option>
-                              <option value="16">C 2/c 2/c 2/e</option>
-                              <option value="16">C 2/c 2/c 2/e</option>
-                              <option value="16">C 2/c 2/c 2/m</option>
-                              <option value="16">C 2/c 2/m 21/b</option>
-                              <option value="16">C 2/c 2/m 21/e</option>
-                              <option value="16">C 2/c 2/m 21/m</option>
-                              <option value="8">C 2/m</option>
-                              <option value="8">C 2/m 1 1</option>
-                              <option value="16">C 2/m 2/c 21/a</option>
-                              <option value="16">C 2/m 2/c 21/e</option>
-                              <option value="16">C 2/m 2/c 21/m</option>
-                              <option value="16">C 2/m 2/m 2/a</option>
-                              <option value="16">C 2/m 2/m 2/b</option>
-                              <option value="16">C 2/m 2/m 2/e</option>
-                              <option value="16">C 2/m 2/m 2/e</option>
-                              <option value="16">C 2/m 2/m 2/m</option>
-                              <option value="8">C 2/n 1 1</option>
-                              <option value="4">C c</option>
-                              <option value="4">C c 1 1</option>
-                              <option value="8">C c 2 a</option>
-                              <option value="8">C c 2 e</option>
-                              <option value="8">C c 2 m</option>
-                              <option value="8">C c c 2</option>
-                              <option value="16">C c c a</option>
-                              <option value="16">C c c b</option>
-                              <option value="16">C c c e</option>
-                              <option value="16">C c c e</option>
-                              <option value="16">C c c m</option>
-                              <option value="8">C c m 21</option>
-                              <option value="16">C c m b</option>
-                              <option value="16">C c m e</option>
-                              <option value="16">C c m m</option>
-                              <option value="4">C m</option>
-                              <option value="4">C m 1 1</option>
-                              <option value="8">C m 2 a</option>
-                              <option value="8">C m 2 e</option>
-                              <option value="8">C m 2 m</option>
-                              <option value="8">C m c 21</option>
-                              <option value="16">C m c a</option>
-                              <option value="16">C m c e</option>
-                              <option value="16">C m c m</option>
-                              <option value="8">C m m 2</option>
-                              <option value="16">C m m a</option>
-                              <option value="16">C m m b</option>
-                              <option value="16">C m m e</option>
-                              <option value="16">C m m e</option>
-                              <option value="16">C m m m</option>
-                              <option value="4">C n 1 1</option>
-                              <option value="16">F 2 2 2</option>
-                              <option value="48">F 2 3</option>
-                              <option value="16">F 2 d d</option>
-                              <option value="16">F 2 m m</option>
-                              <option value="32">F 2/d 2/d 2/d</option>
-                              <option value="96">F 2/d -3</option>
-                              <option value="32">F 2/m 2/m 2/m</option>
-                              <option value="96">F 2/m -3</option>
-                              <option value="96">F 4 3 2</option>
-                              <option value="96">F -4 3 c</option>
-                              <option value="96">F -4 3 m</option>
-                              <option value="192">F 4/m -3 2/c</option>
-                              <option value="192">F 4/m -3 2/m</option>
-                              <option value="96">F 41 3 2</option>
-                              <option value="192">F 41/d -3 2/c</option>
-                              <option value="192">F 41/d -3 2/m</option>
-                              <option value="16">F d 2 d</option>
-                              <option value="96">F d -3</option>
-                              <option value="192">F d -3 c</option>
-                              <option value="192">F d -3 m</option>
-                              <option value="16">F d d 2</option>
-                              <option value="32">F d d d</option>
-                              <option value="16">F m 2 m</option>
-                              <option value="96">F m -3</option>
-                              <option value="192">F m -3 c</option>
-                              <option value="192">F m -3 m</option>
-                              <option value="16">F m m 2</option>
-                              <option value="32">F m m m</option>
-                              <option value="18">H -3</option>
-                              <option value="9">H 3</option>
-                              <option value="18">H 3 2</option>
-                              <option value="4">I 1 1 2</option>
-                              <option value="8">I 1 1 2/a</option>
-                              <option value="8">I 1 1 2/b</option>
-                              <option value="8">I 1 1 2/m</option>
-                              <option value="4">I 1 1 a</option>
-                              <option value="4">I 1 1 b</option>
-                              <option value="4">I 1 1 m</option>
-                              <option value="4">I 1 2 1</option>
-                              <option value="8">I 1 2/a 1</option>
-                              <option value="8">I 1 2/c 1</option>
-                              <option value="8">I 1 2/m 1</option>
-                              <option value="4">I 1 a 1</option>
-                              <option value="4">I 1 c 1</option>
-                              <option value="4">I 1 m 1</option>
-                              <option value="4">I 2 1 1</option>
-                              <option value="8">I 2 2 2</option>
-                              <option value="24">I 2 3</option>
-                              <option value="8">I 2 c b</option>
-                              <option value="8">I 2 c m</option>
-                              <option value="8">I 2 m b</option>
-                              <option value="8">I 2 m m</option>
-                              <option value="8">I 2/b 1 1</option>
-                              <option value="16">I 2/b 2/a 2/m</option>
-                              <option value="16">I 2/b 2/c 2/a</option>
-                              <option value="16">I 2/b 2/m 2/m</option>
-                              <option value="8">I 2/c 1 1</option>
-                              <option value="16">I 2/c 2/a 2/b</option>
-                              <option value="16">I 2/c 2/m 2/a</option>
-                              <option value="16">I 2/c 2/m 2/m</option>
-                              <option value="8">I 2/m 1 1</option>
-                              <option value="16">I 2/m 2/a 2/m</option>
-                              <option value="16">I 2/m 2/c 2/b</option>
-                              <option value="16">I 2/m 2/c 2/m</option>
-                              <option value="16">I 2/m 2/m 2/a</option>
-                              <option value="16">I 2/m 2/m 2/b</option>
-                              <option value="16">I 2/m 2/m 2/m</option>
-                              <option value="48">I 2/m -3</option>
-                              <option value="8">I 21 21 21</option>
-                              <option value="24">I 21 3</option>
-                              <option value="48">I 21/a -3</option>
-                              <option value="8">I 4</option>
-                              <option value="8">I -4</option>
-                              <option value="16">I 4 2 2</option>
-                              <option value="16">I -4 2 d</option>
-                              <option value="16">I -4 2 m</option>
-                              <option value="48">I 4 3 2</option>
-                              <option value="48">I -4 3 d</option>
-                              <option value="48">I -4 3 m</option>
-                              <option value="16">I -4 c 2</option>
-                              <option value="16">I 4 c m</option>
-                              <option value="16">I -4 m 2</option>
-                              <option value="16">I 4 m m</option>
-                              <option value="16">I 4/m</option>
-                              <option value="32">I 4/m 2/c 2/m</option>
-                              <option value="32">I 4/m 2/m 2/m</option>
-                              <option value="96">I 4/m -3 2/m</option>
-                              <option value="32">I 4/m c m</option>
-                              <option value="32">I 4/m m m</option>
-                              <option value="8">I 41</option>
-                              <option value="16">I 41 2 2</option>
-                              <option value="48">I 41 3 2</option>
-                              <option value="16">I 41 c d</option>
-                              <option value="16">I 41 m d</option>
-                              <option value="16">I 41/a</option>
-                              <option value="32">I 41/a 2/c 2/d</option>
-                              <option value="32">I 41/a 2/m 2/d</option>
-                              <option value="96">I 41/a -3 2/d</option>
-                              <option value="32">I 41/a c d</option>
-                              <option value="32">I 41/a m d</option>
-                              <option value="48">I a -3</option>
-                              <option value="96">I a -3 d</option>
-                              <option value="4">I b 1 1</option>
-                              <option value="8">I b a 2</option>
-                              <option value="16">I b a m</option>
-                              <option value="16">I b c a</option>
-                              <option value="8">I b m 2</option>
-                              <option value="16">I b m m</option>
-                              <option value="4">I c 1 1</option>
-                              <option value="8">I c 2 a</option>
-                              <option value="8">I c 2 m</option>
-                              <option value="16">I c a b</option>
-                              <option value="16">I c m a</option>
-                              <option value="16">I c m m</option>
-                              <option value="4">I m 1 1</option>
-                              <option value="8">I m 2 a</option>
-                              <option value="8">I m 2 m</option>
-                              <option value="48">I m -3</option>
-                              <option value="96">I m -3 m</option>
-                              <option value="8">I m a 2</option>
-                              <option value="16">I m a m</option>
-                              <option value="16">I m c b</option>
-                              <option value="16">I m c m</option>
-                              <option value="8">I m m 2</option>
-                              <option value="16">I m m a</option>
-                              <option value="16">I m m b</option>
-                              <option value="16">I m m m</option>
-                              <option value="1">P 1</option>
-                              <option value="2">P -1</option>
-                              <option value="2">P 1 1 2</option>
-                              <option value="4">P 1 1 2/a</option>
-                              <option value="4">P 1 1 2/b</option>
-                              <option value="4">P 1 1 2/m</option>
-                              <option value="4">P 1 1 2/n</option>
-                              <option value="2">P 1 1 21</option>
-                              <option value="4">P 1 1 21/a</option>
-                              <option value="4">P 1 1 21/b</option>
-                              <option value="4">P 1 1 21/m</option>
-                              <option value="4">P 1 1 21/n</option>
-                              <option value="2">P 1 1 a</option>
-                              <option value="2">P 1 1 b</option>
-                              <option value="2">P 1 1 m</option>
-                              <option value="2">P 1 1 n</option>
-                              <option value="2">P 1 2 1</option>
-                              <option value="4">P 1 2/a 1</option>
-                              <option value="4">P 1 2/c 1</option>
-                              <option value="4">P 1 2/m 1</option>
-                              <option value="4">P 1 2/n 1</option>
-                              <option value="2">P 1 21 1</option>
-                              <option value="4">P 1 21/a 1</option>
-                              <option value="4">P 1 21/c 1</option>
-                              <option value="4">P 1 21/m 1</option>
-                              <option value="4">P 1 21/n 1</option>
-                              <option value="2">P 1 a 1</option>
-                              <option value="2">P 1 c 1</option>
-                              <option value="2">P 1 m 1</option>
-                              <option value="2">P 1 n 1</option>
-                              <option value="2">P 2</option>
-                              <option value="2">P 2 1 1</option>
-                              <option value="4">P 2 2 2</option>
-                              <option value="4">P 2 2 21</option>
-                              <option value="4">P 2 21 2</option>
-                              <option value="4">P 2 21 21</option>
-                              <option value="12">P 2 3</option>
-                              <option value="4">P 2 a a</option>
-                              <option value="4">P 2 a n</option>
-                              <option value="4">P 2 c b</option>
-                              <option value="4">P 2 c m</option>
-                              <option value="4">P 2 m b</option>
-                              <option value="4">P 2 m m</option>
-                              <option value="4">P 2 n a</option>
-                              <option value="4">P 2 n n</option>
-                              <option value="4">P 2/b</option>
-                              <option value="4">P 2/b 1 1</option>
-                              <option value="8">P 2/b 2/a 2/n</option>
-                              <option value="8">P 2/b 2/c 21/b</option>
-                              <option value="8">P 2/b 2/m 2/b</option>
-                              <option value="8">P 2/b 2/n 21/n</option>
-                              <option value="8">P 2/b 21/a 2/a</option>
-                              <option value="8">P 2/b 21/c 21/m</option>
-                              <option value="8">P 2/b 21/m 2/m</option>
-                              <option value="8">P 2/b 21/n 21/a</option>
-                              <option value="4">P 2/c</option>
-                              <option value="4">P 2/c 1 1</option>
-                              <option value="8">P 2/c 2/a 21/a</option>
-                              <option value="8">P 2/c 2/c 2/m</option>
-                              <option value="8">P 2/c 2/m 21/m</option>
-                              <option value="8">P 2/c 2/n 2/a</option>
-                              <option value="8">P 2/c 21/a 21/n</option>
-                              <option value="8">P 2/c 21/c 2/b</option>
-                              <option value="8">P 2/c 21/m 21/b</option>
-                              <option value="8">P 2/c 21/n 2/n</option>
-                              <option value="4">P 2/m</option>
-                              <option value="4">P 2/m 1 1</option>
-                              <option value="8">P 2/m 2/a 2/a</option>
-                              <option value="8">P 2/m 2/c 21/m</option>
-                              <option value="8">P 2/m 2/m 2/m</option>
-                              <option value="8">P 2/m 2/n 21/a</option>
-                              <option value="8">P 2/m 21/a 2/n</option>
-                              <option value="8">P 2/m 21/c 21/b</option>
-                              <option value="8">P 2/m 21/m 2/b</option>
-                              <option value="8">P 2/m 21/n 21/n</option>
-                              <option value="24">P 2/m -3</option>
-                              <option value="4">P 2/n 1 1</option>
-                              <option value="8">P 2/n 2/a 21/n</option>
-                              <option value="8">P 2/n 2/c 2/b</option>
-                              <option value="8">P 2/n 2/m 21/b</option>
-                              <option value="8">P 2/n 2/n 2/n</option>
-                              <option value="8">P 2/n 21/a 21/a</option>
-                              <option value="8">P 2/n 21/c 2/m</option>
-                              <option value="8">P 2/n 21/m 21/m</option>
-                              <option value="8">P 2/n 21/n 2/a</option>
-                              <option value="24">P 2/n -3</option>
-                              <option value="2">P 21</option>
-                              <option value="2">P 21 1 1</option>
-                              <option value="4">P 21 2 2</option>
-                              <option value="4">P 21 2 21</option>
-                              <option value="4">P 21 21 2</option>
-                              <option value="4">P 21 21 21</option>
-                              <option value="12">P 21 3</option>
-                              <option value="4">P 21 a b</option>
-                              <option value="4">P 21 a m</option>
-                              <option value="4">P 21 c a</option>
-                              <option value="4">P 21 c n</option>
-                              <option value="4">P 21 m a</option>
-                              <option value="4">P 21 m n</option>
-                              <option value="4">P 21 n b</option>
-                              <option value="4">P 21 n m</option>
-                              <option value="24">P 21/a -3</option>
-                              <option value="4">P 21/b</option>
-                              <option value="4">P 21/b 1 1</option>
-                              <option value="8">P 21/b 2/a 2/b</option>
-                              <option value="8">P 21/b 2/c 21/n</option>
-                              <option value="8">P 21/b 2/m 2/n</option>
-                              <option value="8">P 21/b 2/n 21/b</option>
-                              <option value="8">P 21/b 21/a 2/m</option>
-                              <option value="8">P 21/b 21/c 21/a</option>
-                              <option value="8">P 21/b 21/m 2/a</option>
-                              <option value="8">P 21/b 21/n 21/m</option>
-                              <option value="4">P 21/c</option>
-                              <option value="4">P 21/c 1 1</option>
-                              <option value="8">P 21/c 2/a 21/m</option>
-                              <option value="8">P 21/c 2/c 2/a</option>
-                              <option value="8">P 21/c 2/m 21/a</option>
-                              <option value="8">P 21/c 2/n 2/m</option>
-                              <option value="8">P 21/c 21/a 21/b</option>
-                              <option value="8">P 21/c 21/c 2/n</option>
-                              <option value="8">P 21/c 21/m 21/n</option>
-                              <option value="8">P 21/c 21/n 2/b</option>
-                              <option value="4">P 21/m</option>
-                              <option value="4">P 21/m 1 1</option>
-                              <option value="8">P 21/m 2/a 2/m</option>
-                              <option value="8">P 21/m 2/c 21/a</option>
-                              <option value="8">P 21/m 2/m 2/a</option>
-                              <option value="8">P 21/m 2/n 21/m</option>
-                              <option value="8">P 21/m 21/a 2/b</option>
-                              <option value="8">P 21/m 21/c 21/n</option>
-                              <option value="8">P 21/m 21/m 2/n</option>
-                              <option value="8">P 21/m 21/n 21/b</option>
-                              <option value="4">P 21/n 1 1</option>
-                              <option value="8">P 21/n 2/a 21/b</option>
-                              <option value="8">P 21/n 2/c 2/n</option>
-                              <option value="8">P 21/n 2/m 21/n</option>
-                              <option value="8">P 21/n 2/n 2/b</option>
-                              <option value="8">P 21/n 21/a 21/m</option>
-                              <option value="8">P 21/n 21/c 2/a</option>
-                              <option value="8">P 21/n 21/m 21/a</option>
-                              <option value="8">P 21/n 21/n 2/m</option>
-                              <option value="3">P 3</option>
-                              <option value="6">P -3</option>
-                              <option value="6">P 3 1 2</option>
-                              <option value="12">P -3 1 2/c</option>
-                              <option value="12">P -3 1 2/m</option>
-                              <option value="6">P 3 1 c</option>
-                              <option value="12">P -3 1 c</option>
-                              <option value="6">P 3 1 m</option>
-                              <option value="12">P -3 1 m</option>
-                              <option value="6">P 3 2 1</option>
-                              <option value="12">P -3 2/c 1</option>
-                              <option value="12">P -3 2/m 1</option>
-                              <option value="6">P 3 c 1</option>
-                              <option value="12">P -3 c 1</option>
-                              <option value="6">P 3 m 1</option>
-                              <option value="12">P -3 m 1</option>
-                              <option value="3">P 31</option>
-                              <option value="6">P 31 1 2</option>
-                              <option value="6">P 31 2 1</option>
-                              <option value="3">P 32</option>
-                              <option value="6">P 32 1 2</option>
-                              <option value="6">P 32 2 1</option>
-                              <option value="4">P 4</option>
-                              <option value="4">P -4</option>
-                              <option value="8">P 4 2 2</option>
-                              <option value="8">P -4 2 c</option>
-                              <option value="8">P -4 2 m</option>
-                              <option value="8">P 4 21 2</option>
-                              <option value="8">P -4 21 c</option>
-                              <option value="8">P -4 21 m</option>
-                              <option value="24">P 4 3 2</option>
-                              <option value="24">P -4 3 m</option>
-                              <option value="24">P -4 3 n</option>
-                              <option value="8">P -4 b 2</option>
-                              <option value="8">P 4 b m</option>
-                              <option value="8">P -4 c 2</option>
-                              <option value="8">P 4 c c</option>
-                              <option value="8">P -4 m 2</option>
-                              <option value="8">P 4 m m</option>
-                              <option value="8">P -4 n 2</option>
-                              <option value="8">P 4 n c</option>
-                              <option value="8">P 4/m</option>
-                              <option value="16">P 4/m 2/c 2/c</option>
-                              <option value="16">P 4/m 2/m 2/m</option>
-                              <option value="16">P 4/m 21/b m</option>
-                              <option value="16">P 4/m 21/n c</option>
-                              <option value="48">P 4/m -3 2/m</option>
-                              <option value="16">P 4/m b m</option>
-                              <option value="16">P 4/m c c</option>
-                              <option value="16">P 4/m m m</option>
-                              <option value="16">P 4/m n c</option>
-                              <option value="8">P 4/n</option>
-                              <option value="16">P 4/n 2/b 2/m</option>
-                              <option value="16">P 4/n 2/n 2/c</option>
-                              <option value="16">P 4/n 21/c c</option>
-                              <option value="16">P 4/n 21/m m</option>
-                              <option value="48">P 4/n -3 2/n</option>
-                              <option value="16">P 4/n b m</option>
-                              <option value="16">P 4/n c c</option>
-                              <option value="16">P 4/n m m</option>
-                              <option value="16">P 4/n n c</option>
-                              <option value="4">P 41</option>
-                              <option value="8">P 41 2 2</option>
-                              <option value="8">P 41 21 2</option>
-                              <option value="24">P 41 3 2</option>
-                              <option value="4">P 42</option>
-                              <option value="8">P 42 2 2</option>
-                              <option value="8">P 42 21 2</option>
-                              <option value="24">P 42 3 2</option>
-                              <option value="8">P 42 b c</option>
-                              <option value="8">P 42 c m</option>
-                              <option value="8">P 42 m c</option>
-                              <option value="8">P 42 n m</option>
-                              <option value="8">P 42/m</option>
-                              <option value="16">P 42/m 2/c 2/m</option>
-                              <option value="16">P 42/m 2/m 2/c</option>
-                              <option value="16">P 42/m 21/b 2/c</option>
-                              <option value="16">P 42/m 21/n 2/m</option>
-                              <option value="48">P 42/m -3 2/n</option>
-                              <option value="16">P 42/m b c</option>
-                              <option value="16">P 42/m c m</option>
-                              <option value="16">P 42/m m c</option>
-                              <option value="16">P 42/m n m</option>
-                              <option value="8">P 42/n</option>
-                              <option value="16">P 42/n 2/b 2/c</option>
-                              <option value="16">P 42/n 2/n 2/m</option>
-                              <option value="16">P 42/n 21/c 2/m</option>
-                              <option value="16">P 42/n 21/m 2/c</option>
-                              <option value="48">P 42/n -3 2/m</option>
-                              <option value="16">P 42/n b c</option>
-                              <option value="16">P 42/n c m</option>
-                              <option value="16">P 42/n m c</option>
-                              <option value="16">P 42/n n m</option>
-                              <option value="4">P 43</option>
-                              <option value="8">P 43 2 2</option>
-                              <option value="8">P 43 21 2</option>
-                              <option value="24">P 43 3 2</option>
-                              <option value="6">P 6</option>
-                              <option value="6">P -6</option>
-                              <option value="12">P 6 2 2</option>
-                              <option value="12">P -6 2 c</option>
-                              <option value="12">P -6 2 m</option>
-                              <option value="12">P -6 c 2</option>
-                              <option value="12">P 6 c c</option>
-                              <option value="12">P -6 m 2</option>
-                              <option value="12">P 6 m m</option>
-                              <option value="12">P 6/m</option>
-                              <option value="24">P 6/m 2/c 2/c</option>
-                              <option value="24">P 6/m 2/m 2/m</option>
-                              <option value="24">P 6/m c c</option>
-                              <option value="24">P 6/m m m</option>
-                              <option value="6">P 61</option>
-                              <option value="12">P 61 2 2</option>
-                              <option value="6">P 62</option>
-                              <option value="12">P 62 2 2</option>
-                              <option value="6">P 63</option>
-                              <option value="12">P 63 2 2</option>
-                              <option value="12">P 63 c m</option>
-                              <option value="12">P 63 m c</option>
-                              <option value="12">P 63/m</option>
-                              <option value="24">P 63/m 2/c 2/m</option>
-                              <option value="24">P 63/m 2/m 2/c</option>
-                              <option value="24">P 63/m c m</option>
-                              <option value="24">P 63/m m c</option>
-                              <option value="6">P 64</option>
-                              <option value="12">P 64 2 2</option>
-                              <option value="6">P 65</option>
-                              <option value="12">P 65 2 2</option>
-                              <option value="24">P a -3</option>
-                              <option value="2">P b</option>
-                              <option value="2">P b 1 1</option>
-                              <option value="4">P b 2 b</option>
-                              <option value="4">P b 2 n</option>
-                              <option value="4">P b 21 a</option>
-                              <option value="4">P b 21 m</option>
-                              <option value="4">P b a 2</option>
-                              <option value="8">P b a a</option>
-                              <option value="8">P b a b</option>
-                              <option value="8">P b a m</option>
-                              <option value="8">P b a n</option>
-                              <option value="4">P b c 21</option>
-                              <option value="8">P b c a</option>
-                              <option value="8">P b c b</option>
-                              <option value="8">P b c m</option>
-                              <option value="8">P b c n</option>
-                              <option value="4">P b m 2</option>
-                              <option value="8">P b m a</option>
-                              <option value="8">P b m b</option>
-                              <option value="8">P b m m</option>
-                              <option value="8">P b m n</option>
-                              <option value="4">P b n 21</option>
-                              <option value="8">P b n a</option>
-                              <option value="8">P b n b</option>
-                              <option value="8">P b n m</option>
-                              <option value="8">P b n n</option>
-                              <option value="2">P c</option>
-                              <option value="2">P c 1 1</option>
-                              <option value="4">P c 2 a</option>
-                              <option value="4">P c 2 m</option>
-                              <option value="4">P c 21 b</option>
-                              <option value="4">P c 21 n</option>
-                              <option value="4">P c a 21</option>
-                              <option value="8">P c a a</option>
-                              <option value="8">P c a b</option>
-                              <option value="8">P c a m</option>
-                              <option value="8">P c a n</option>
-                              <option value="4">P c c 2</option>
-                              <option value="8">P c c a</option>
-                              <option value="8">P c c b</option>
-                              <option value="8">P c c m</option>
-                              <option value="8">P c c n</option>
-                              <option value="4">P c m 21</option>
-                              <option value="8">P c m a</option>
-                              <option value="8">P c m b</option>
-                              <option value="8">P c m m</option>
-                              <option value="8">P c m n</option>
-                              <option value="4">P c n 2</option>
-                              <option value="8">P c n a</option>
-                              <option value="8">P c n b</option>
-                              <option value="8">P c n m</option>
-                              <option value="8">P c n n</option>
-                              <option value="2">P m</option>
-                              <option value="2">P m 1 1</option>
-                              <option value="4">P m 2 a</option>
-                              <option value="4">P m 2 m</option>
-                              <option value="4">P m 21 b</option>
-                              <option value="4">P m 21 n</option>
-                              <option value="24">P m -3</option>
-                              <option value="48">P m -3 m</option>
-                              <option value="48">P m -3 n</option>
-                              <option value="4">P m a 2</option>
-                              <option value="8">P m a a</option>
-                              <option value="8">P m a b</option>
-                              <option value="8">P m a m</option>
-                              <option value="8">P m a n</option>
-                              <option value="4">P m c 21</option>
-                              <option value="8">P m c a</option>
-                              <option value="8">P m c b</option>
-                              <option value="8">P m c m</option>
-                              <option value="8">P m c n</option>
-                              <option value="4">P m m 2</option>
-                              <option value="8">P m m a</option>
-                              <option value="8">P m m b</option>
-                              <option value="8">P m m m</option>
-                              <option value="8">P m m n</option>
-                              <option value="4">P m n 21</option>
-                              <option value="8">P m n a</option>
-                              <option value="8">P m n b</option>
-                              <option value="8">P m n m</option>
-                              <option value="8">P m n n</option>
-                              <option value="2">P n 1 1</option>
-                              <option value="4">P n 2 b</option>
-                              <option value="4">P n 2 n</option>
-                              <option value="4">P n 21 a</option>
-                              <option value="4">P n 21 m</option>
-                              <option value="24">P n -3</option>
-                              <option value="48">P n -3 m</option>
-                              <option value="48">P n -3 n</option>
-                              <option value="4">P n a 21</option>
-                              <option value="8">P n a a</option>
-                              <option value="8">P n a b</option>
-                              <option value="8">P n a m</option>
-                              <option value="8">P n a n</option>
-                              <option value="4">P n c 2</option>
-                              <option value="8">P n c a</option>
-                              <option value="8">P n c b</option>
-                              <option value="8">P n c m</option>
-                              <option value="8">P n c n</option>
-                              <option value="4">P n m 21</option>
-                              <option value="4">P n m a</option>
-                              <option value="8">P n m b</option>
-                              <option value="8">P n m m</option>
-                              <option value="8">P n m n</option>
-                              <option value="4">P n n 2</option>
-                              <option value="8">P n n a</option>
-                              <option value="8">P n n b</option>
-                              <option value="8">P n n m</option>
-                              <option value="8">P n n n</option>
-                              <option value="9">R 3</option>
-                              <option value="18">R -3</option>
-                              <option value="18">R 3 2</option>
-                              <option value="36">R -3 2/c</option>
-                              <option value="36">R -3 2/m</option>
-                              <option value="18">R 3 c</option>
-                              <option value="36">R -3 c</option>
-                              <option value="18">R 3 m</option>
-                              <option value="36">R -3 m</option>  
-                        </select>
-                    </td>
-                </tr>
-                <tr class="data">
-                    <td><b>Number of Asymmetric Units</b></td>
-                    <td><input type="number" name="nsym" value="4" min="1"></td>
-                </tr>
-            </table>
-            <br>
-            <button type="button" class="calculate-button" onClick="calculateAll()">Calculate</button>
-            <br>
-            <table>
-                <tr class="header">
-                    <td><b>Molecular Weight</b></td>
-                    <td class="data"><input type="text" name="MolecularWeight" readonly> g/mol</td>
-                </tr>
-                <tr class="header" id="doubleMWRow" style="display: none;">
-                    <td><b>Molecular Weight of Duplex</b></td>
-                    <td class="data"><input type="text" name="DoubleMolecularWeight" readonly> g/mol</td>
-                </tr>
-                <tr class="header">
-                    <td width="193" align="center"><b>Volume</b></td>
-                    <td class="data" width="289" align="center"><input type="text" name="Volume" readonly> Å<sup>3</sup></td>
-                </tr>
-                <tr class="header">
-                    <td><b>Volume of Asymmetric Unit</b></td>
-                    <td class="data"><input type="text" name="Z" readonly> Å<sup>3</sup></td>
-                </tr>
-            </table>
+            <a class="source-link" href="https://github.com/S-Ando-Biophysics/Cal-Nm" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+    </header>
+    <main class="container">
+        <form class="calculator-grid" name="calc_form" action="./" onsubmit="return false">
+            <section class="panel input-panel" aria-labelledby="inputHeading">
+                <div class="panel-heading"><h2 id="inputHeading">Input Parameters</h2></div>
+                <div class="panel-body">
+                    <div class="field-section">
+                        <div class="type-row">
+                            <h3 id="nucleicTypeHeading">Nucleic Acid Type</h3>
+                            <fieldset class="segmented" aria-labelledby="nucleicTypeHeading">
+                                <legend class="sr-only">Nucleic Acid Type</legend>
+                                <label class="segment">
+                                    <input type="radio" name="nucleicAcid" value="DNA"><span>DNA</span>
+                                </label>
+                                <label class="segment">
+                                    <input type="radio" name="nucleicAcid" value="RNA" checked><span>RNA</span>
+                                </label>
+                            </fieldset>
+                        </div>
+                        <h3 id="sequenceHeading"><label for="sequence">Sequence</label></h3>
+                        <textarea id="sequence" rows="1" placeholder="Enter your nucleotide sequence" spellcheck="false" autocapitalize="characters" autocomplete="off"></textarea>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="showDouble">
+                            <span>Double strand (include complementary sequence)</span>
+                        </label>
+                    </div>
+
+                    <section class="field-section" aria-labelledby="spaceGroupHeading">
+                        <div class="symmetry-grid">
+                            <div class="field">
+                                <h3 id="spaceGroupHeading"><label for="space-group">Space Group</label></h3>
+                                <select id="space-group" name="spg" size="1" required onChange="handleSpaceGroupChange()">
+                                    <option value="" disabled selected>Select a space group</option>
+                                    <option value="4" data-number="5" data-import-setting="standard">C 2</option>
+                                    <option value="8" data-number="21" data-import-setting="standard">C 2 2 2</option>
+                                    <option value="8" data-number="20" data-import-setting="standard">C 2 2 21</option>
+                                    <option value="16" data-number="22" data-import-setting="standard">F 2 2 2</option>
+                                    <option value="48" data-number="196" data-import-setting="standard">F 2 3</option>
+                                    <option value="96" data-number="209" data-import-setting="standard">F 4 3 2</option>
+                                    <option value="96" data-number="210" data-import-setting="standard">F 41 3 2</option>
+                                    <option value="9" data-number="146" data-import-setting="H">H 3</option>
+                                    <option value="18" data-number="155" data-import-setting="H">H 3 2</option>
+                                    <option value="8" data-number="23" data-import-setting="standard">I 2 2 2</option>
+                                    <option value="24" data-number="197" data-import-setting="standard">I 2 3</option>
+                                    <option value="8" data-number="24" data-import-setting="standard">I 21 21 21</option>
+                                    <option value="24" data-number="199" data-import-setting="standard">I 21 3</option>
+                                    <option value="8" data-number="79" data-import-setting="standard">I 4</option>
+                                    <option value="16" data-number="97" data-import-setting="standard">I 4 2 2</option>
+                                    <option value="48" data-number="211" data-import-setting="standard">I 4 3 2</option>
+                                    <option value="8" data-number="80" data-import-setting="standard">I 41</option>
+                                    <option value="16" data-number="98" data-import-setting="standard">I 41 2 2</option>
+                                    <option value="48" data-number="214" data-import-setting="standard">I 41 3 2</option>
+                                    <option value="1" data-number="1" data-import-setting="standard">P 1</option>
+                                    <option value="2" data-number="3" data-import-setting="standard">P 2</option>
+                                    <option value="4" data-number="16" data-import-setting="standard">P 2 2 2</option>
+                                    <option value="4" data-number="17" data-import-setting="standard">P 2 2 21</option>
+                                    <option value="12" data-number="195" data-import-setting="standard">P 2 3</option>
+                                    <option value="2" data-number="4" data-import-setting="standard">P 21</option>
+                                    <option value="4" data-number="18" data-import-setting="standard">P 21 21 2</option>
+                                    <option value="4" data-number="19" data-import-setting="standard">P 21 21 21</option>
+                                    <option value="12" data-number="198" data-import-setting="standard">P 21 3</option>
+                                    <option value="3" data-number="143" data-import-setting="standard">P 3</option>
+                                    <option value="6" data-number="149" data-import-setting="standard">P 3 1 2</option>
+                                    <option value="6" data-number="150" data-import-setting="standard">P 3 2 1</option>
+                                    <option value="3" data-number="144" data-import-setting="standard">P 31</option>
+                                    <option value="6" data-number="151" data-import-setting="standard">P 31 1 2</option>
+                                    <option value="6" data-number="152" data-import-setting="standard">P 31 2 1</option>
+                                    <option value="3" data-number="145" data-import-setting="standard">P 32</option>
+                                    <option value="6" data-number="153" data-import-setting="standard">P 32 1 2</option>
+                                    <option value="6" data-number="154" data-import-setting="standard">P 32 2 1</option>
+                                    <option value="4" data-number="75" data-import-setting="standard">P 4</option>
+                                    <option value="8" data-number="89" data-import-setting="standard">P 4 2 2</option>
+                                    <option value="8" data-number="90" data-import-setting="standard">P 4 21 2</option>
+                                    <option value="24" data-number="207" data-import-setting="standard">P 4 3 2</option>
+                                    <option value="4" data-number="76" data-import-setting="standard">P 41</option>
+                                    <option value="8" data-number="91" data-import-setting="standard">P 41 2 2</option>
+                                    <option value="8" data-number="92" data-import-setting="standard">P 41 21 2</option>
+                                    <option value="24" data-number="213" data-import-setting="standard">P 41 3 2</option>
+                                    <option value="4" data-number="77" data-import-setting="standard">P 42</option>
+                                    <option value="8" data-number="93" data-import-setting="standard">P 42 2 2</option>
+                                    <option value="8" data-number="94" data-import-setting="standard">P 42 21 2</option>
+                                    <option value="24" data-number="208" data-import-setting="standard">P 42 3 2</option>
+                                    <option value="4" data-number="78" data-import-setting="standard">P 43</option>
+                                    <option value="8" data-number="95" data-import-setting="standard">P 43 2 2</option>
+                                    <option value="8" data-number="96" data-import-setting="standard">P 43 21 2</option>
+                                    <option value="24" data-number="212" data-import-setting="standard">P 43 3 2</option>
+                                    <option value="6" data-number="168" data-import-setting="standard">P 6</option>
+                                    <option value="12" data-number="177" data-import-setting="standard">P 6 2 2</option>
+                                    <option value="6" data-number="169" data-import-setting="standard">P 61</option>
+                                    <option value="12" data-number="178" data-import-setting="standard">P 61 2 2</option>
+                                    <option value="6" data-number="171" data-import-setting="standard">P 62</option>
+                                    <option value="12" data-number="180" data-import-setting="standard">P 62 2 2</option>
+                                    <option value="6" data-number="173" data-import-setting="standard">P 63</option>
+                                    <option value="12" data-number="182" data-import-setting="standard">P 63 2 2</option>
+                                    <option value="6" data-number="172" data-import-setting="standard">P 64</option>
+                                    <option value="12" data-number="181" data-import-setting="standard">P 64 2 2</option>
+                                    <option value="6" data-number="170" data-import-setting="standard">P 65</option>
+                                    <option value="12" data-number="179" data-import-setting="standard">P 65 2 2</option>
+                                    <option value="9" data-number="146" data-import-setting="R">R 3</option>
+                                    <option value="18" data-number="155" data-import-setting="R">R 3 2</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <h3 id="asuCountHeading"><label for="asu-count">Number of Asymmetric Units per Unit Cell</label></h3>
+                                <input id="asu-count" type="number" name="nsym" value="" min="1" readonly title="General-position multiplicity of the selected space-group setting" aria-describedby="symmetryStatus">
+                            </div>
+                        </div>
+                        <div id="symmetryStatus" class="import-status" role="status" data-error="true"></div>
+                    </section>
+
+                    <section class="field-section lattice-section" aria-labelledby="crystalHeading">
+                        <h3 id="crystalHeading">Lattice Constant</h3>
+                        <div class="lattice-grid">
+                            <div class="field">
+                                <label class="field-label" for="cell-a"><strong>a</strong></label>
+                                <div class="value-with-unit">
+                                    <input id="cell-a" type="number" name="a" value="50.0" data-example="true" step="any" oninput="handleCellInput(this)" aria-describedby="cell-a-unit">
+                                    <span class="cell-unit" id="cell-a-unit">Å</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field-label" for="cell-b"><strong>b</strong></label>
+                                <div class="value-with-unit">
+                                    <input id="cell-b" type="number" name="b" value="50.0" data-example="true" step="any" oninput="handleCellInput(this)" aria-describedby="cell-b-unit">
+                                    <span class="cell-unit" id="cell-b-unit">Å</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field-label" for="cell-c"><strong>c</strong></label>
+                                <div class="value-with-unit">
+                                    <input id="cell-c" type="number" name="c" value="50.0" data-example="true" step="any" oninput="handleCellInput(this)" aria-describedby="cell-c-unit">
+                                    <span class="cell-unit" id="cell-c-unit">Å</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field-label" for="cell-alpha"><strong>α</strong></label>
+                                <div class="value-with-unit">
+                                    <input id="cell-alpha" type="number" name="al" value="90.0" data-example="true" step="any" oninput="handleCellInput(this)" aria-describedby="cell-alpha-unit">
+                                    <span class="cell-unit" id="cell-alpha-unit">deg</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field-label" for="cell-beta"><strong>β</strong></label>
+                                <div class="value-with-unit">
+                                    <input id="cell-beta" type="number" name="be" value="90.0" data-example="true" step="any" oninput="handleCellInput(this)" aria-describedby="cell-beta-unit">
+                                    <span class="cell-unit" id="cell-beta-unit">deg</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label class="field-label" for="cell-gamma"><strong>γ</strong></label>
+                                <div class="value-with-unit">
+                                    <input id="cell-gamma" type="number" name="ga" value="90.0" data-example="true" step="any" oninput="handleCellInput(this)" aria-describedby="cell-gamma-unit">
+                                    <span class="cell-unit" id="cell-gamma-unit">deg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="xds-import">
+                        <div class="xds-file-control">
+                            <div class="xds-import-title" id="xdsImportTitle">Import the above data from XDS.INP or XSCALE.LP</div>
+                            <button type="button" id="xdsChoose" aria-describedby="xdsImportTitle xdsStatus">Choose File</button>
+                            <span id="xdsImportCheck" class="check-mark" role="status" aria-label="File imported successfully" hidden>✓</span>
+                        </div>
+                        <input type="file" id="xdsFile" accept=".inp,.lp" aria-labelledby="xdsImportTitle" hidden>
+                        <p id="xdsStatus" class="import-status" role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="input-actions">
+                        <section class="calculated-section" aria-labelledby="calculatedHeading">
+                            <h3 id="calculatedHeading">Calculated Values</h3>
+                            <div class="metrics">
+                                <div class="metric-card">
+                                    <div class="weight-mode" id="singleMWRow">
+                                        <label class="metric-label" for="molecular-weight">Molecular Weight</label>
+                                        <div class="metric-value">
+                                            <input id="molecular-weight" type="text" name="MolecularWeight" placeholder="—" readonly aria-describedby="molecular-weight-unit">
+                                            <span class="metric-unit" id="molecular-weight-unit">g/mol</span>
+                                        </div>
+                                    </div>
+                                    <div class="weight-mode" id="doubleMWRow" hidden>
+                                        <label class="metric-label" for="duplex-weight">Molecular Weight (Duplex)</label>
+                                        <div class="metric-value">
+                                            <input id="duplex-weight" type="text" name="DoubleMolecularWeight" placeholder="—" readonly aria-describedby="duplex-weight-unit">
+                                            <span class="metric-unit" id="duplex-weight-unit">g/mol</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <label class="metric-label" for="cell-volume">Unit Cell Volume</label>
+                                    <div class="metric-value">
+                                        <input id="cell-volume" type="text" name="Volume" placeholder="—" readonly aria-describedby="cell-volume-unit">
+                                        <span class="metric-unit" id="cell-volume-unit">Å³</span>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <label class="metric-label" for="asu-volume">Volume of Asymmetric Unit</label>
+                                    <div class="metric-value">
+                                        <input id="asu-volume" type="text" name="Z" placeholder="—" readonly aria-describedby="asu-volume-unit">
+                                        <span class="metric-unit" id="asu-volume-unit">Å³</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <button type="button" class="calculate-button" onClick="calculateAll()">Calculate Matthews Coefficient</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel results-panel" aria-labelledby="resultHeading">
+                <div class="panel-heading"><h2 id="resultHeading">Results</h2></div>
+                <div class="panel-body">
+                    <div class="results-block">
+                        <div class="matthews-results" id="matthewsCoefficient" role="region" aria-label="Matthews Coefficient" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
         </form>
-        <p>
-        <div id="matthewsCoefficient"></div>
-    </div>
+    </main>
 
     <script>
+        // XDS assigns International Tables space-group numbers (1–230).
+        // Read only active parameters; XDS uses ! for comments.
+        function readXdsParameters(text) {
+            const groups = [];
+            const cells = [];
+            for (const rawLine of text.split(/\r?\n|\r/)) {
+                const line = rawLine.split('!')[0];
+                const parameters = [...line.matchAll(/(?:^|[ \t])([A-Z][A-Z0-9_'.-]*)[ \t]*=[ \t]*/gi)];
+                for (let i = 0; i < parameters.length; i++) {
+                    const match = parameters[i];
+                    const key = match[1].toUpperCase();
+                    const value = line.slice(match.index + match[0].length,
+                        parameters[i + 1]?.index ?? line.length).trim();
+                    if (key === 'SPACE_GROUP_NUMBER') groups.push(value);
+                    if (key === 'UNIT_CELL_CONSTANTS') cells.push(value);
+                }
+            }
+            return { groups, cells };
+        }
+
+        function parseXdsFile(text, fileName) {
+            let parameters = readXdsParameters(text);
+            if (/\.lp$/i.test(fileName)) {
+                // XSCALE may echo input parameters and contain several output data sets.
+                // Prefer the actual statistics headers over the input echo.
+                const sections = [...text.matchAll(/THE DATA COLLECTION STATISTICS REPORTED BELOW ASSUMES\s*:/gi)];
+                if (sections.length) {
+                    parameters = { groups: [], cells: [] };
+                    for (let i = 0; i < sections.length; i++) {
+                        const start = sections[i].index + sections[i][0].length;
+                        const end = sections[i + 1]?.index ?? text.length;
+                        const header = text.slice(start, end).split(/\r?\n|\r/).slice(0, 12);
+                        const block = [];
+                        for (const line of header) {
+                            if (!line.trim()) continue;
+                            if (!/^\s*(SPACE_GROUP_NUMBER|UNIT_CELL_CONSTANTS)\s*=/i.test(line)) break;
+                            block.push(line);
+                        }
+                        const result = readXdsParameters(block.join('\n'));
+                        if (!result.groups.length || !result.cells.length) {
+                            throw new Error('An XSCALE statistics header is missing the space group or unit cell.');
+                        }
+                        parameters.groups.push(...result.groups);
+                        parameters.cells.push(...result.cells);
+                    }
+                }
+            }
+            if (!parameters.groups.length || !parameters.cells.length) {
+                throw new Error('SPACE_GROUP_NUMBER and UNIT_CELL_CONSTANTS must both be present.');
+            }
+            const groups = parameters.groups.map(value => {
+                if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 230) {
+                    throw new Error('SPACE_GROUP_NUMBER must be 1–230 (0 means unknown).');
+                }
+                return Number(value);
+            });
+            const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][+-]?\d+)?$/;
+            const cells = parameters.cells.map(value => {
+                const tokens = value.split(/\s+/);
+                if (tokens.length !== 6 || !tokens.every(token => numberPattern.test(token))) {
+                    throw new Error('UNIT_CELL_CONSTANTS must contain six numbers: a, b, c, α, β, γ.');
+                }
+                const cell = tokens.map(token => Number(token.replace(/[Dd]/, 'E')));
+                const [a, b, c, alpha, beta, gamma] = cell;
+                if (!cell.every(Number.isFinite) || a <= 0 || b <= 0 || c <= 0 ||
+                    [alpha, beta, gamma].some(angle => angle <= 0 || angle >= 180)) {
+                    throw new Error('Unit cell lengths must be positive and angles must be between 0 and 180 deg.');
+                }
+                const cos = [alpha, beta, gamma].map(angle => Math.cos(angle * Math.PI / 180));
+                const determinant = 1 - cos.reduce((sum, x) => sum + x * x, 0) + 2 * cos[0] * cos[1] * cos[2];
+                const volume = a * b * c * Math.sqrt(determinant);
+                if (!(volume > 0) || !Number.isFinite(volume)) {
+                    throw new Error('The unit cell parameters do not define a valid three-dimensional cell.');
+                }
+                return cell;
+            });
+            if (new Set(groups).size !== 1 || cells.some(cell => cell.some((v, i) => v !== cells[0][i]))) {
+                throw new Error('Multiple different space groups or unit cells were found; import one data set at a time.');
+            }
+            return { spaceGroupNumber: groups[0], cell: cells[0] };
+        }
+
+        function getImportSetting(number, cell) {
+            const [a, b, c, alpha, beta, gamma] = cell;
+            // Determine the axis setting from rounded integers, without changing
+            // the experimental values used in the volume calculations.
+            const nearInteger = (x, y) => Math.abs(Math.round(x) - Math.round(y)) <= 1;
+            const sameIntegerGroup = values => {
+                const rounded = values.map(value => Math.round(value));
+                return Math.max(...rounded) - Math.min(...rounded) <= 1;
+            };
+
+            if ([146, 155].includes(number)) {
+                if (!cell.every(Number.isFinite) || [a, b, c].some(length => length <= 0) ||
+                    [alpha, beta, gamma].some(angle => angle <= 0 || angle >= 180)) {
+                    throw new Error('Enter valid unit cell parameters for the R/H space group.');
+                }
+                if (nearInteger(a, b) && nearInteger(alpha, 90) &&
+                    nearInteger(beta, 90) && nearInteger(gamma, 120)) return 'H';
+                if (sameIntegerGroup([a, b, c]) &&
+                    sameIntegerGroup([alpha, beta, gamma])) return 'R';
+                throw new Error('R/H lattice constants do not match either setting. Hexagonal axes: a = b, α = β = 90 deg, γ = 120 deg. Rhombohedral axes: a = b = c, α = β = γ.');
+            }
+
+            if ([3, 4, 5].includes(number)) {
+                const oblique = [alpha, beta, gamma].map(angle => !nearInteger(angle, 90));
+                if (oblique.filter(Boolean).length > 1) {
+                    throw new Error('The cell angles do not match a monoclinic setting.');
+                }
+                if (oblique[0]) return 'a';
+                if (oblique[2]) return 'c';
+            }
+            return 'standard';
+        }
+
+        function importCrystalData(text, fileName) {
+            const { spaceGroupNumber, cell } = parseXdsFile(text, fileName);
+            const form = document.calc_form;
+            const matches = Array.from(form.spg.options).some(option =>
+                Number(option.dataset.number) === spaceGroupNumber);
+            if (!matches) {
+                throw new Error('Space group No. ' + spaceGroupNumber +
+                    ' is not in the supported protein-crystal space-group list.');
+            }
+            const setting = getImportSetting(spaceGroupNumber, cell);
+            // The short monoclinic symbol identifies the space-group type; the
+            // alternative unique-axis symbols are preserved in the reference CSV.
+            const importSetting = setting === 'a' || setting === 'c' ? 'standard' : setting;
+            const index = Array.from(form.spg.options).findIndex(option =>
+                Number(option.dataset.number) === spaceGroupNumber && option.dataset.importSetting === importSetting);
+            if (index === -1) throw new Error('No matching space-group setting was found.');
+
+            // Commit the new values only after the entire file has been validated.
+            ['a', 'b', 'c', 'al', 'be', 'ga'].forEach((name, i) => {
+                form[name].value = cell[i];
+                delete form[name].dataset.example;
+            });
+            form.spg.selectedIndex = index;
+            applyAngleConstraints({ preserveValues: true, axisSetting: setting });
+            set_nsym();
+            const sequence = document.getElementById('sequence').value.replace(/\s/g, '').toUpperCase();
+            const isRNA = document.querySelector('input[name="nucleicAcid"]:checked').value === 'RNA';
+            if ((isRNA ? /^[ACGU]+$/ : /^[ACGT]+$/).test(sequence)) {
+                calculateAll();
+            } else {
+                calculateVolume();
+                form.MolecularWeight.value = '';
+                form.DoubleMolecularWeight.value = '';
+                updateWeightDisplay();
+                renderMatthewsTable();
+            }
+            const note = setting === 'a' || setting === 'c'
+                ? ' The standard monoclinic symbol is shown; verify the nonstandard axis and cell choice against your indexing.' : '';
+            return 'Imported ' + fileName + ': ' + form.spg.options[index].text +
+                ' (No. ' + spaceGroupNumber + '), ' + form.nsym.value +
+                ' asymmetric units per unit cell.' + note;
+        }
+
+        let importRequest = 0;
+        document.getElementById('xdsChoose').addEventListener('click', function () {
+            document.getElementById('xdsFile').click();
+        });
+        document.getElementById('xdsFile').addEventListener('change', async function () {
+            const file = this.files[0];
+            if (!file) return;
+            const request = ++importRequest;
+            const status = document.getElementById('xdsStatus');
+            const check = document.getElementById('xdsImportCheck');
+            check.hidden = true;
+            check.title = '';
+            status.dataset.error = 'false';
+            status.textContent = 'Reading ' + file.name + '…';
+            try {
+                const text = await file.text();
+                if (request !== importRequest) return;
+                const message = importCrystalData(text, file.name);
+                check.title = message;
+                check.hidden = false;
+                status.textContent = message.match(/The standard monoclinic symbol is shown;.*$/)?.[0] || '';
+            } catch (error) {
+                if (request !== importRequest) return;
+                status.dataset.error = 'true';
+                status.textContent = 'Import failed: ' + error.message;
+            } finally {
+                if (request === importRequest) this.value = '';
+            }
+        });
+
+        // Conventional unit-cell angle constraints, using the standard unique-b
+        // monoclinic setting and hexagonal axes for P trigonal/hexagonal and H groups.
+        // Rhombohedral R axes have equal, but not numerically fixed, angles.
+        function fixedCellAngles(number, setting) {
+            if (number === 1 || setting === 'R') return [null, null, null];
+            if (number >= 3 && number <= 5) {
+                if (setting === 'a') return [null, 90, 90];
+                if (setting === 'c') return [90, 90, null];
+                return [90, null, 90];
+            }
+            if (number >= 143 && number <= 194) return [90, 90, 120];
+            if ((number >= 16 && number <= 142) || number >= 195) return [90, 90, 90];
+            return [null, null, null];
+        }
+
+        function applyAngleConstraints({ preserveValues = false, axisSetting = null } = {}) {
+            const form = document.calc_form;
+            const option = form.spg.options[form.spg.selectedIndex];
+            const fixed = option && option.value
+                ? fixedCellAngles(Number(option.dataset.number), axisSetting || option.dataset.importSetting)
+                : [null, null, null];
+            ['al', 'be', 'ga'].forEach((name, i) => {
+                const field = form[name];
+                const value = fixed[i];
+                // Automatic angles are visually distinguished but remain editable.
+                field.readOnly = false;
+                delete field.dataset.autoAngle;
+                if (value === null) return;
+
+                // Imported experimental values must not be rounded or silently overwritten.
+                if (preserveValues) {
+                    if (Math.abs(Number(field.value) - value) <= 1e-8) field.dataset.autoAngle = 'true';
+                } else {
+                    field.value = value.toFixed(1);
+                    delete field.dataset.example;
+                    field.dataset.autoAngle = 'true';
+                }
+            });
+        }
+
+        function handleSpaceGroupChange() {
+            applyAngleConstraints();
+            calculateVolume();
+            renderMatthewsTable();
+        }
+
+        function handleCellInput(field) {
+            delete field.dataset.example;
+            set_nsym();
+        }
+
         function set_nsym() {
-            var n = document.calc_form.spg.selectedIndex;
-            var nsym = parseFloat(document.calc_form.spg.options[n].value);
-            document.calc_form.nsym.value = nsym;
+            const form = document.calc_form;
+            const option = form.spg.options[form.spg.selectedIndex];
+            const status = document.getElementById('symmetryStatus');
+            status.textContent = '';
+            if (!option || !option.value || !option.dataset.number) {
+                form.nsym.value = '';
+                form.Volume.value = '';
+                form.Z.value = '';
+                renderMatthewsTable();
+                return false;
+            }
+            const number = Number(option.dataset.number);
+            let nsym = Number(option.value);
+            if ([146, 155].includes(number)) {
+                try {
+                    const cell = ['a', 'b', 'c', 'al', 'be', 'ga'].map(name => Number(form[name].value));
+                    const setting = getImportSetting(number, cell);
+                    if (option.dataset.importSetting === 'H' && setting !== 'H') {
+                        throw new Error('H 3 and H 3 2 require hexagonal axes. Select the corresponding R group for rhombohedral axes.');
+                    }
+                    // The table uses hexagonal-axis multiplicities (9 or 18);
+                    // primitive rhombohedral cells contain one third as many ASUs.
+                    if (setting === 'R') nsym /= 3;
+                } catch (error) {
+                    form.nsym.value = '';
+                    status.textContent = error.message;
+                    form.Volume.value = '';
+                    form.Z.value = '';
+                    renderMatthewsTable();
+                    return false;
+                }
+            }
+            form.nsym.value = nsym;
+            return true;
         }
 
         function calculateVolume() {
+            if (!set_nsym()) return { volume: NaN, z: NaN };
             var a = parseFloat(document.calc_form.a.value);
             var b = parseFloat(document.calc_form.b.value);
             var c = parseFloat(document.calc_form.c.value);
@@ -1022,12 +1308,41 @@
             return volumeAsymmetricUnit / (n * molecularWeight);
         }
 
-        function calculateAll() {
-            const { volume, z } = calculateVolume();
+        let matthewsCalculated = false;
+
+        function updateWeightDisplay() {
+            const duplex = document.getElementById('showDouble').checked;
+            document.getElementById('singleMWRow').hidden = duplex;
+            document.getElementById('doubleMWRow').hidden = !duplex;
+        }
+
+        document.getElementById('showDouble').addEventListener('change', function () {
+            updateWeightDisplay();
+            const hadResults = matthewsCalculated;
+            document.calc_form.MolecularWeight.value = '';
+            document.calc_form.DoubleMolecularWeight.value = '';
+            renderMatthewsTable();
 
             const sequence = document.getElementById('sequence').value.replace(/\s/g, '').toUpperCase();
             const isRNA = document.querySelector('input[name="nucleicAcid"]:checked').value === 'RNA';
+            if (hadResults && (isRNA ? /^[ACGU]+$/ : /^[ACGT]+$/).test(sequence)) {
+                calculateAll();
+            }
+        });
+
+        function calculateAll() {
+            updateWeightDisplay();
+            const { volume, z } = calculateVolume();
+            const sequence = document.getElementById('sequence').value.replace(/\s/g, '').toUpperCase();
+            const isRNA = document.querySelector('input[name="nucleicAcid"]:checked').value === 'RNA';
             const showDouble = document.getElementById('showDouble').checked;
+
+            if (!Number.isFinite(z) || z <= 0 || !(isRNA ? /^[ACGU]+$/ : /^[ACGT]+$/).test(sequence)) {
+                document.calc_form.MolecularWeight.value = '';
+                document.calc_form.DoubleMolecularWeight.value = '';
+                renderMatthewsTable();
+                return;
+            }
 
             const molecularWeight = calculateMolecularWeight(sequence, isRNA);
             let totalMolecularWeight = molecularWeight;
@@ -1037,36 +1352,48 @@
                 const complementaryMW = calculateMolecularWeight(complementarySequence, isRNA);
                 totalMolecularWeight += complementaryMW;
                 document.calc_form.DoubleMolecularWeight.value = totalMolecularWeight.toFixed(2);
-                document.getElementById('doubleMWRow').style.display = '';
             } else {
-                document.getElementById('doubleMWRow').style.display = 'none';
+                document.calc_form.DoubleMolecularWeight.value = '';
             }
 
             document.calc_form.MolecularWeight.value = molecularWeight.toFixed(2);
+            renderMatthewsTable(z, totalMolecularWeight);
+        }
 
+        function renderMatthewsTable(z = null, totalMolecularWeight = null) {
+            const showDouble = document.getElementById('showDouble').checked;
+            matthewsCalculated = Number.isFinite(z) && z > 0 &&
+                Number.isFinite(totalMolecularWeight) && totalMolecularWeight > 0;
             let matthewsHtml = '';
             const tableTitle = showDouble ? 'Number of Molecules' : 'Number of Strands';
-            matthewsHtml += `<table class="matthews-table"><tr><th>${tableTitle}</th><th>Matthews Coefficient (V<sub>M</sub>)</th><th> (1.68,3.53) </th></tr>`;
+            matthewsHtml += `<table class="matthews-table"><thead><tr><th scope="col">${tableTitle}</th><th scope="col">Matthews Coefficient (V<sub>M</sub>)</th><th scope="col">In Range<br>1.68–3.53</th></tr></thead><tbody>`;
 
             const nValues = showDouble 
                 ? [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
                 : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
             nValues.forEach(n => {
-                const matthews = calculateMatthewsCoefficient(z, totalMolecularWeight, n);
-                const inRange = matthews >= 1.68 && matthews <= 3.53;
-                matthewsHtml += `<tr>
+                const matthews = matthewsCalculated ? calculateMatthewsCoefficient(z, totalMolecularWeight, n) : null;
+                const inRange = matthewsCalculated && matthews >= 1.68 && matthews <= 3.53;
+                const valueHtml = matthewsCalculated
+                    ? `<span class="matthews-value">${matthews.toFixed(2)} <span class="matthews-unit">Å³/Da</span></span>`
+                    : '';
+                matthewsHtml += `<tr${inRange ? ' class="in-range"' : ''}>
                     <td>${n}</td>
-                    <td>${matthews.toFixed(2)}　Å<sup>3</sup>mol/g</td>
-                    <td>${inRange ? '〇' : ''}</td>
+                    <td>${valueHtml}</td>
+                    <td>${inRange ? '<span class="check-mark" role="img" aria-label="Within range">✓</span>' : ''}</td>
                 </tr>`;
             });
 
-            matthewsHtml += '</table>';
+            matthewsHtml += '</tbody></table>';
             document.getElementById('matthewsCoefficient').innerHTML = matthewsHtml;
         }
 
-        calculateAll();
+        updateWeightDisplay();
+        applyAngleConstraints({ preserveValues: true });
+        set_nsym();
+        calculateVolume();
+        renderMatthewsTable();
     </script>
     <script>
       window.addEventListener('beforeinstallprompt', function(e) {
@@ -1084,3 +1411,4 @@
     </script>
 </body>
 </html>
+
